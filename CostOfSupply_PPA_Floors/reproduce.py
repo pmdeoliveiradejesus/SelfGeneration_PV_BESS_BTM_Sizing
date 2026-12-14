@@ -161,7 +161,7 @@ check("Hours with negative price", int(np.sum(lam < 0)), 247, 0)
 # ---------------------------------------------------------------------------
 opt = levelize(summary("results_summary_optimal.csv"))
 noc = levelize(summary("results_summary_nocontract.csv"))
-emb = levelize(summary("results_summary_ember.csv"))
+emb = levelize(summary("results_summary_ember.csv"))   # companion paper only (not in the Utilities Policy version)
 isl_d = summary("results_summary_ember_island.csv")
 isl = levelize(isl_d)
 # unserved load from the energy balance of the island run: W_u = W_L + W_c - w_pv - W_d
@@ -192,11 +192,11 @@ for (lab, r) in [("opt", opt), ("noc", noc), ("emb", emb)]:
     for k, rv in zip(keys, rep5[lab]):
         v = r[k] * scale.get(k, 1)
         tol = 0.6 if k in ("Wb", "Ws") else (0.006 if k in ("I0", "NPV") else 0.051)
-        check(f"Table 5 {lab} {k}", v, rv, tol)
+        check(("[companion] " if lab == "emb" else "") + f"Table 5 {lab} {k}", v, rv, tol)
 
-check("Ember island: share of load served [%]", served * 100, 92.5, 0.05)
-check("Ember island: asset LCOE per MWh served", isl["LCOE"] / served, 112.2, 0.05)
-check("Ember: asset LCOE per MWh of load", emb["LCOE"], 103.1, 0.05)
+check("[companion] Ember island: share of load served [%]", served * 100, 92.5, 0.05)
+check("[companion] Ember island: asset LCOE per MWh served", isl["LCOE"] / served, 112.2, 0.05)
+check("[companion] Ember: asset LCOE per MWh of load", emb["LCOE"], 103.1, 0.05)
 check("LCOE_s / LCOE_0, NPV-maximizing [%]", opt["LS"] / opt["L0"] * 100, 69, 0.5)
 check("Share of load bought from the grid [%]", opt["Wb"] / WL * 100, 28, 0.5)
 check("Capacity charges, energy only [kUSD/yr]", noc["_d"]["Capacity charges CP"] / 1e3, 64, 0.5)
@@ -205,14 +205,14 @@ check("Extra capacity charges, energy only [kUSD/yr]", (noc["_d"]["Capacity char
 check("LCOE_s: energy only minus energy and capacity", noc["LS"] - opt["LS"], 8.1, 0.05)
 check("V: energy and capacity minus energy only", opt["V"] - noc["V"], 8.1, 0.05)
 check("G: energy only minus energy and capacity", noc["G"] - opt["G"], 13.5, 0.05)
-check("Ratio V(opt)/V(Ember)", opt["V"] / emb["V"], 1.92, 0.01)
-check("Supply cost below grid, Ember [%]", (1 - emb["LS"] / emb["L0"]) * 100, 16, 0.5)
-check("Floor A: optimal minus Ember", emb["LS"] - opt["LS"], 19.8, 0.05)
+check("[companion] Ratio V(opt)/V(Ember)", opt["V"] / emb["V"], 1.92, 0.01)
+check("[companion] Supply cost below grid, Ember [%]", (1 - emb["LS"] / emb["L0"]) * 100, 16, 0.5)
+check("[companion] Floor A: optimal minus Ember", emb["LS"] - opt["LS"], 19.8, 0.05)
 alpha_114 = (114 - opt["LS"]) / opt["V"]
-check("alpha such that pi_p = 114 (Eq. 11)", alpha_114, 0.52, 0.005)
+check("[companion] alpha such that pi_p = 114 (Eq. 11)", alpha_114, 0.52, 0.005)
 check("LCOE_s minus asset LCOE, NPV-maximizing", opt["LS"] - opt["LCOE"], 14.9, 0.05)
-check("Asset LCOE: Ember minus optimal", emb["LCOE"] - opt["LCOE"], 25.6, 0.05)
-check("G: optimal minus Ember", opt["G"] - emb["G"], 22.9, 0.05)
+check("[companion] Asset LCOE: Ember minus optimal", emb["LCOE"] - opt["LCOE"], 25.6, 0.05)
+check("[companion] G: optimal minus Ember", opt["G"] - emb["G"], 22.9, 0.05)
 check("LCOE + G (threshold for negative LCOE_s)", opt["LCOE"] + opt["G"], 109.4, 0.05)
 
 # Zero and negative price hours (Section 4.2), hourly dispatch of the NPV-maximizing design
@@ -241,7 +241,7 @@ for (lab, kind, vals) in [("NPV-max., energy and capacity", "Floor", (92.4, 60.5
                           ("NPV-max., energy only", "Floor", (100.5, 55.1, 70.7)), ("NPV-max., energy only", "Ceiling", (133.6, 88.2, 103.8)),
                           ("Ember configuration", "Floor", (112.2, 103.1, 103.1)), ("Ember configuration", "Ceiling", (133.6, 124.6, 124.6))]:
     for c, rv in zip(t6.columns, vals):
-        check(f"Table 6 {lab} {kind} {c[:2]}", t6.loc[(lab, kind), c], rv, 0.051)
+        check(("[companion] " if lab.startswith("Ember") else "") + f"Table 6 {lab} {kind} {c[:2]}", t6.loc[(lab, kind), c], rv, 0.051)
 check("Developer NPV with alpha = 0.5 [MUSD]", 0.5 * opt["NPV"] / 1e6, 1.81, 0.006)
 
 # ---------------------------------------------------------------------------
@@ -347,10 +347,15 @@ C_COST, C_UP, C_DN, C_SUB, C_RES = "#4a4a4a", "#c0504d", "#4f81bd", "#9bbb59", "
 
 # Figure 1: decomposition of the cost of supply.
 # Paper 1 (floor) uses the three unsubsidized designs; paper 2 (subsidies) adds panel (d).
+_rb = pd.read_csv(os.path.join(DOUT, "results_rule_best.csv")).iloc[0]
+_RULE = dict(LCOE=_rb.asset_LCOE, G=_rb.G, S=_rb.S, Z=0.0, LS=_rb.LCOE_s)
 _P3 = [("(a) NPV-maximizing,\nenergy and capacity", opt), ("(b) NPV-maximizing,\nenergy only", noc),
-       ("(c) Ember\nconfiguration", emb)]
-for PANELS, FNAME in [(_P3, "fig_decomposition3.pdf"), (_P3 + [("(d) Subsidized,\nre-optimized", sub_opt)], "fig_decomposition.pdf")]:
-    fig, axs = plt.subplots(1, len(PANELS), figsize=(1.75 * len(PANELS), 2.4), sharey=True)
+       ("(c) Ember\nconfiguration", emb)]                                   # companion paper
+_P1 = [("(a) NPV-maximizing,\nenergy and capacity", opt), ("(b) NPV-maximizing,\nenergy only", noc),
+       ("(c) Best design under\nself-consumption rule", _RULE)]             # Utilities Policy version
+for PANELS, FNAME in [(_P1, "fig_decomposition3.pdf"), (_P3 + [("(d) Subsidized,\nre-optimized", sub_opt)], "fig_decomposition.pdf")]:
+    big = FNAME == "fig_decomposition3.pdf"; fs = 1.7 if big else 1.0
+    fig, axs = plt.subplots(1, len(PANELS), figsize=((2.7 if big else 1.75) * len(PANELS), 3.6 if big else 2.4), sharey=True)
     L0 = opt["L0"]
     for ax, (name, r) in zip(axs, PANELS):
         LA, G, S, Z = r["LCOE"], r["G"], r["S"], r["Z"]; LS = r["LS"]
@@ -360,22 +365,22 @@ for PANELS, FNAME in [(_P3, "fig_decomposition3.pdf"), (_P3 + [("(d) Subsidized,
         for k, (lab, a, b, col) in enumerate(steps):
             ax.bar(k, b - a, bottom=a, width=0.7, color=col, edgecolor="white", linewidth=0.6)
             if k < m - 1: ax.plot([k + 0.33, k + 0.67], [b, b], color="0.55", lw=0.5)
-            if k in (0, m - 1): ax.text(k, b + 1.5, f"{b:.1f}", ha="center", va="bottom", fontsize=5)
-            elif abs(b - a) < 0.05: ax.text(k, b + 1.5, "0", ha="center", va="bottom", fontsize=5)
-            elif b > a: ax.text(k, b + 1.5, f"+{b - a:.1f}", ha="center", va="bottom", fontsize=5)
-            else: ax.text(k, b - 1.5, f"−{a - b:.1f}", ha="center", va="top", fontsize=5)
+            if k in (0, m - 1): ax.text(k, b + 1.5, f"{b:.1f}", ha="center", va="bottom", fontsize=5 * fs)
+            elif abs(b - a) < 0.05: ax.text(k, b + 1.5, "0", ha="center", va="bottom", fontsize=5 * fs)
+            elif b > a: ax.text(k, b + 1.5, f"+{b - a:.1f}", ha="center", va="bottom", fontsize=5 * fs)
+            else: ax.text(k, b - 1.5, f"−{a - b:.1f}", ha="center", va="top", fontsize=5 * fs)
         ax.axhline(L0, ls="--", lw=0.7, color="0.35")
         xa = m - 1 + 0.5
         ax.annotate("", xy=(xa, LS), xytext=(xa, L0), arrowprops=dict(arrowstyle="<->", lw=0.6, color="0.3", shrinkA=0, shrinkB=0))
-        ax.text(xa + 0.12, (LS + L0) / 2, f"$V$\n{L0 - LS:.1f}", fontsize=5, va="center", ha="left")
+        ax.text(xa + 0.12, (LS + L0) / 2, f"$V$\n{L0 - LS:.1f}", fontsize=5 * fs, va="center", ha="left")
         if Z > 0:
             ax.plot([m - 1 - 0.33, m - 1 + 0.33], [r["LSsoc"]] * 2, color=C_UP, lw=1.4)
-            ax.text(m - 1, r["LSsoc"] + 1.5, f"social\n{r['LSsoc']:.1f}", fontsize=4.6, ha="center", va="bottom", color=C_UP)
-        ax.set_xticks(range(m)); ax.set_xticklabels([s[0] for s in steps], fontsize=5.5)
-        ax.set_title(name, fontsize=6.2); ax.set_xlim(-0.6, m - 1 + 1.25)
-    axs[0].set_ylabel("USD/MWh of load", fontsize=6)
-    for a_ in axs: a_.tick_params(labelsize=5.5, length=2); axs[0].set_ylim(0, 150)
-    axs[0].text(-0.5, L0 + 1.5, "$LCOE_0$", fontsize=5)
+            ax.text(m - 1, r["LSsoc"] + 1.5, f"social\n{r['LSsoc']:.1f}", fontsize=4.6 * fs, ha="center", va="bottom", color=C_UP)
+        ax.set_xticks(range(m)); ax.set_xticklabels([s[0] for s in steps], fontsize=5.5 * fs)
+        ax.set_title(name, fontsize=6.2 * fs); ax.set_xlim(-0.6, m - 1 + 1.25)
+    axs[0].set_ylabel("USD/MWh of load", fontsize=6 * fs)
+    for a_ in axs: a_.tick_params(labelsize=5.5 * fs, length=2); axs[0].set_ylim(0, 150)
+    axs[0].text(-0.5, L0 + 1.5, "$LCOE_0$", fontsize=5 * fs)
     fig.tight_layout(w_pad=0.4, h_pad=0.6, pad=0.3); fig.savefig(os.path.join(FIG, FNAME)); plt.close(fig)
 
 # Figure 2: subsidy sweep
@@ -466,6 +471,49 @@ repl = d_opt["BESS battery cost"] * P["soft"] * 0.6 / (1 + i) ** 10      # cells
 check("Battery replacement in year 10 [USD/MWh]", repl * CRF / WL, 7, 0.5)
 wear = 30.0 * d_opt["BESS discharged Wd"] / 1e3                          # 30 USD per MWh discharged
 check("Wear cost of 30 USD/MWh discharged [USD/MWh]", K * wear / WL, 12, 0.5)
+
+# ---------------------------------------------------------------------------
+# 8d. Closed-form extensions of the Utilities Policy version (no re-optimization)
+# ---------------------------------------------------------------------------
+# first-year equivalents (Section 4.2)
+check("Grid-only cost, first year 2024 [USD/MWh]", (d_opt["Purchases without project Eb0"] + cp0) / WL, 111.0, 0.05)
+check("Floor A, first-year equivalent [USD/MWh]", opt["LS"] / K, 76.8, 0.05)
+check("Cost of supply below grid, energy only [%]", (1 - noc["LS"] / noc["L0"]) * 100, 25, 0.5)
+# on-site PPA per MWh delivered by the system (Section 4.3)
+Wdel = WL - opt["Wb"]
+check("Energy delivered by the system to the load [MWh/yr]", Wdel, 6328, 0.6)
+bo = bounds(opt)
+check("On-site PPA floor per MWh delivered [USD/MWh]", bo["B"][0] * WL / Wdel, 83.8, 0.05)
+check("On-site PPA ceiling per MWh delivered [USD/MWh]", bo["B"][1] * WL / Wdel, 140.8, 0.05)
+# self-build outside option (Eq. selfbuild): same design valued at the prosumer's rate of 10 %
+def lev_at(d, r_):
+    crf_ = r_ * (1 + r_) ** n / ((1 + r_) ** n - 1); crfe_ = (r_ - e) / (1 - ((1 + e) / (1 + r_)) ** n); k_ = crf_ / crfe_
+    la = (d["CAPEX I0"] + d["O&M of assets"] / crfe_) * crf_ / WL
+    ls = la + k_ * (d["Energy purchases Eb"] + d["Capacity charges CP"] - d["Energy sales Es"]) / WL
+    l0 = k_ * (d["Purchases without project Eb0"] + d["Capacity charges without project CP0"]) / WL
+    return ls, l0
+ls_h, l0_h = lev_at(d_opt, 0.10)
+check("Self-built cost of supply at 10 % [USD/MWh]", ls_h, 102.6, 0.05)
+check("Range with self-build option at 10 % [USD/MWh]", min(l0_h, ls_h) - opt["LS"], 10.2, 0.05)
+# risk premia (Proposition 3)
+lam = read_inc("lambda_spain_localtime.inc")
+Xb = K * P["usd_per_eur"] * float(np.sum(lam * hourly["Pb"].values)) / WL
+X0 = K * P["usd_per_eur"] * float(np.sum(lam * P["load_kw"] * plu)) / WL
+Xs = opt["S"]
+check("Spot-indexed grid payments X_b [USD/MWh]", Xb, 23.4, 0.05)
+check("Spot-indexed grid-only cost X_0 [USD/MWh]", X0, 83.7, 0.05)
+def Vk(rh, rd):
+    base = opt["V"] + rh * (X0 - Xb - Xs)
+    return [base + (rh - rd) * x for x in (Xb + Xs, Xs, 0.0)]
+check("V_A - V_C, premia difference 5 % [USD/MWh]", 0.05 * (Xb + Xs), 2.0, 0.05)
+check("V_B - V_C, premia difference 5 % [USD/MWh]", 0.05 * Xs, 0.9, 0.05)
+for k_, rv in zip(range(3), (37.2, 39.5, 41.2)): check(f"V_{'ABC'[k_]}, rho_d = 10 %, rho_h = 0 [USD/MWh]", Vk(0.0, 0.10)[k_], rv, 0.05)
+for k_, rv in zip(range(3), (49.6, 47.2, 45.5)): check(f"V_{'ABC'[k_]}, rho_h = 10 %, rho_d = 0 [USD/MWh]", Vk(0.10, 0.0)[k_], rv, 0.05)
+# first-order tariff effects (Eq. envelope, Table tab:tariffs), per 1 USD
+check("dV/d volumetric charge [per USD/MWh]", K * (WL - opt["Wb"]) / WL, 0.87, 0.005)
+check("dV/d capacity charge, one block P1-P5 [per USD/kW-yr]", K * P["contracted_kw"] / WL, 0.14, 0.005)
+check("dV/d export charge [per USD/MWh]", -K * opt["Ws"] / WL, -0.28, 0.005)
+check("Network revenue lost per MW of load [kUSD/yr]", (reg0 + cp0 - reg1 - cp1) / 1e3, 300, 2.0)
 
 # ---------------------------------------------------------------------------
 # 9. Report

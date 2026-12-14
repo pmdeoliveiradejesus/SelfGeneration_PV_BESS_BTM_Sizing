@@ -18,10 +18,10 @@ python reproduce.py
 This takes a few seconds and needs no optimizer or solver licence. It:
 
 - reads the model inputs in `data/inputs/` and the optimization results in `data/model_outputs/`;
-- applies the closed-form accounting of Section 3 of the paper (Eqs. 1–10, Table 2);
+- applies the closed-form accounting of Section 3 of the paper (Eqs. 1–11, Tables 2 and 9);
 - writes Tables 5, 6 and 8 of the Utilities Policy paper, and the subsidy and carbon tables of the companion paper, to `tables/` (CSV and LaTeX);
 - writes Figure 1 of the paper (`fig_decomposition3.pdf`) and the figures of the companion paper to `figures/` (PDF); Figures 2 and 3 of the paper are drawn by `make_fig_floor.py` and `make_fig_contracts.py`;
-- writes `key_numbers.txt`, which compares 210 numbers reported in the paper (tables, figures, and text) with the recomputed values.
+- writes `key_numbers.txt`, which compares 232 reported numbers with the recomputed values: those of the Utilities Policy paper (tables, figures, and text) and, marked `[companion]`, those used only by the companion paper.
 
 The script exits with code 0 only if all of them match to the precision reported.
 
@@ -32,23 +32,24 @@ Table and figure numbers refer to the Utilities Policy version of the paper.
 | Paper item | Output | Source data |
 |---|---|---|
 | Table 4 (assumptions), $CRF$, $CRF_e$, $E_{b0}$, $CP_0$ | header of `key_numbers.txt` | parameters in `reproduce.py`, section 1; `data/inputs/` |
-| Table 5 (designs, levelized costs, Proposition 1) | `tables/table5_designs.*` | `results_summary_optimal.csv`, `_nocontract.csv`, `_ember.csv` |
+| Table 5 (designs, levelized costs, Proposition 1) | `tables/table5_designs.*` (the Ember column is for the companion paper) | `results_summary_optimal.csv`, `_nocontract.csv` |
 | Table 6 (value of optimal sizing and dispatch), rule-dispatch rows | `tables/tab_optvalue_rule.*` | `results_rule_optimal.csv`, `results_rule_best.csv` (from `model/rule_dispatch.py`) |
-| Table 7 (levelized costs reported) and Ember island figures (92.5 % served, 112.2 USD/MWh served) | `key_numbers.txt` | as Tables 5 and 6, `results_summary_ember_island.csv` |
+| Table 7 (levelized costs reported) | `key_numbers.txt` | as Tables 5 and 6 |
 | Zero and negative prices (532 h, 247 h, 757 MWh, 623 MWh, 77 MWh) | `key_numbers.txt` | `data/inputs/lambda_spain_localtime.inc`, `hourly/solution_optimal.csv` |
-| Table 8 (contract price bounds, Proposition 2) | `tables/table6_bounds.*` | as Table 5 |
-| Figure 1 (decomposition of $LCOE_s$, three designs) | `figures/fig_decomposition3.pdf` | as Table 5 |
+| Table 8 (contract price bounds, Proposition 2) | `tables/table6_bounds.*` (Ember rows: companion paper) | as Table 5 |
+| Figure 1 (decomposition of $LCOE_s$: two NPV-maximizing designs and the best design under the rule) | `figures/fig_decomposition3.pdf` | as Tables 5 and 6 |
 | Figure 2 (floor price of a full-supply PPA) | `figures/fig_floor.pdf` (`make_fig_floor.py`) | Tables 5 and 6 |
 | Figure 3 (bargaining ranges of the on-site PPA and the lease) | `figures/fig_contracts.pdf` (`make_fig_contracts.py`) | Tables 5 and 6 |
 | Figures quoted in the text (asset LCOE per MWh produced 72.1 and per MWh used 79.3; extra purchases 1.6; network and regulated payments 364 → 62 kUSD/yr, −83 %; battery replacement ~7 and wear ~12 USD/MWh) | `key_numbers.txt`, section 8c of `reproduce.py` | `results_summary_optimal.csv`, `results_rule_*.csv`, `hourly/solution_optimal.csv`, `data/inputs/psi.inc` |
+| Self-build outside option (Eq. 7: 102.6 and 10.2 USD/MWh at a 10 % discount rate), Proposition 3 (risk premia: $X_b$ = 23.4, $X_0$ = 83.7, ranges 37.2–49.6 USD/MWh), Table 9 (first-order tariff effects 0.87, 0.14, −0.28; revenue lost ~300 kUSD/yr per MW), first-year equivalents (111.0, 76.8), on-site PPA per MWh delivered (83.8, 140.8) | `key_numbers.txt`, section 8d of `reproduce.py` | `results_summary_optimal.csv`, `hourly/solution_optimal.csv`, `data/inputs/` |
 | Companion paper: 30 % investment subsidy | `tables/table7_subsidy.*` | `results_summary_optimal.csv`, `_sub30.csv` |
 | Companion paper: subsidy sweep, 0–50 % | `figures/fig_sweep.pdf`, `tables/figure2_subsidy_sweep.*` | `results_summary_sub05.csv` … `_sub50.csv` |
 | Companion paper: carbon thresholds (16.0 USD/MWh, 156 and 43 USD/t) | `tables/table8_carbon.*`, `figures/fig_carbon.pdf` | as above, plus emission factors in `reproduce.py`, section 1 |
-| Companion paper: decomposition with the subsidized design | `figures/fig_decomposition.pdf` | as above |
+| Companion paper: decomposition with the Ember configuration and the subsidized design; Ember figures (92.5 % served, 112.2 USD/MWh served) | `figures/fig_decomposition.pdf`, `key_numbers.txt` | as above, `results_summary_ember*.csv` |
 
 ## Data
 
-### `data/inputs/` — hourly inputs of the sizing model (8 760 h, local time, 2024 calendar)
+### `data/inputs/` — hourly inputs of the sizing model (8 760 h, local time: the 365 days of 2024 other than 29 February)
 
 | File | Content | Source |
 |---|---|---|
@@ -64,8 +65,7 @@ Table and figure numbers refer to the Utilities Policy version of the paper.
 - **The cases are:**
   - `optimal`: the NPV-maximizing design, energy and capacity optimized;
   - `nocontract`: the NPV-maximizing design with energy only optimized, contracted capacity fixed at 1 MW in the six blocks;
-  - `ember`: the Ember configuration with grid connection;
-  - `ember_island`: the Ember configuration as an island;
+  - `ember`, `ember_island`: the Ember configuration, with grid connection and as an island (companion paper only);
   - `subXX`: re-optimization with an investment subsidy of XX %.
 - **`hourly/solution_optimal.csv`:** the hourly dispatch of the NPV-maximizing design, in kW. Its columns are:
   - `Pb`: purchases;

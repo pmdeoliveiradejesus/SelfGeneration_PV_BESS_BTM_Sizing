@@ -14,9 +14,9 @@ C_COST, C_UP, C_DN, C_RES = "#4a4a4a", "#c0504d", "#4f81bd", "#1f1f1f"
 L0 = 133.6
 # asset LCOE, G, S for each design (Tables 2 and 5)
 D = {"NPV-maximizing": (77.5, 31.9, 17.0),
-     "Best under\nself-consumption rule": (59.43, 52.95, 10.32),
-     "Ember design": (103.1, 9.0, 0.0)}
-VV = [41.2, 31.5, 21.4]  # V = LCOE_0 - LCOE_s from Tables 2 and 5 (unrounded components)
+     "NPV-maximizing,\nenergy only": (70.7, 45.4, 15.6),
+     "Best under\nself-consumption rule": (59.43, 52.95, 10.32)}
+VV = [41.2, 33.1, 31.5]  # V = LCOE_0 - LCOE_s from Tables 2 and 5 (unrounded components)
 
 
 def bounds(arr, la, g, s):

@@ -41,23 +41,23 @@ Table 5 noc S                                                       15.6056     
 Table 5 noc LS                                                     100.5359     100.5000  PASS
 Table 5 noc L0                                                     133.5937     133.6000  PASS
 Table 5 noc V                                                       33.0577      33.1000  PASS
-Table 5 emb PV                                                       6.0000       6.0000  PASS
-Table 5 emb C                                                       17.0000      17.0000  PASS
-Table 5 emb Wb                                                     664.5294     665.0000  PASS
-Table 5 emb Ws                                                       0.0000       0.0000  PASS
-Table 5 emb I0                                                       6.9530       6.9500  PASS
-Table 5 emb NPV                                                      1.8848       1.8800  PASS
-Table 5 emb IRR                                                      8.4380       8.4000  PASS
-Table 5 emb IRRe                                                    10.8048      10.8000  PASS
-Table 5 emb LCOE                                                   103.1267     103.1000  PASS
-Table 5 emb G                                                        9.0390       9.0000  PASS
-Table 5 emb S                                                        0.0000       0.0000  PASS
-Table 5 emb LS                                                     112.1658     112.2000  PASS
-Table 5 emb L0                                                     133.5937     133.6000  PASS
-Table 5 emb V                                                       21.4279      21.4000  PASS
-Ember island: share of load served [%]                              92.4641      92.5000  PASS
-Ember island: asset LCOE per MWh served                            112.2239     112.2000  PASS
-Ember: asset LCOE per MWh of load                                  103.1267     103.1000  PASS
+[companion] Table 5 emb PV                                           6.0000       6.0000  PASS
+[companion] Table 5 emb C                                           17.0000      17.0000  PASS
+[companion] Table 5 emb Wb                                         664.5294     665.0000  PASS
+[companion] Table 5 emb Ws                                           0.0000       0.0000  PASS
+[companion] Table 5 emb I0                                           6.9530       6.9500  PASS
+[companion] Table 5 emb NPV                                          1.8848       1.8800  PASS
+[companion] Table 5 emb IRR                                          8.4380       8.4000  PASS
+[companion] Table 5 emb IRRe                                        10.8048      10.8000  PASS
+[companion] Table 5 emb LCOE                                       103.1267     103.1000  PASS
+[companion] Table 5 emb G                                            9.0390       9.0000  PASS
+[companion] Table 5 emb S                                            0.0000       0.0000  PASS
+[companion] Table 5 emb LS                                         112.1658     112.2000  PASS
+[companion] Table 5 emb L0                                         133.5937     133.6000  PASS
+[companion] Table 5 emb V                                           21.4279      21.4000  PASS
+[companion] Ember island: share of load served [%]                  92.4641      92.5000  PASS
+[companion] Ember island: asset LCOE per MWh served                112.2239     112.2000  PASS
+[companion] Ember: asset LCOE per MWh of load                      103.1267     103.1000  PASS
 LCOE_s / LCOE_0, NPV-maximizing [%]                                 69.1642      69.0000  PASS
 Share of load bought from the grid [%]                              27.7621      28.0000  PASS
 Capacity charges, energy only [kUSD/yr]                             64.2946      64.0000  PASS
@@ -66,13 +66,13 @@ Extra capacity charges, energy only [kUSD/yr]                       63.2869     
 LCOE_s: energy only minus energy and capacity                        8.1370       8.1000  PASS
 V: energy and capacity minus energy only                             8.1370       8.1000  PASS
 G: energy only minus energy and capacity                            13.5074      13.5000  PASS
-Ratio V(opt)/V(Ember)                                                1.9225       1.9200  PASS
-Supply cost below grid, Ember [%]                                   16.0396      16.0000  PASS
-Floor A: optimal minus Ember                                        19.7668      19.8000  PASS
-alpha such that pi_p = 114 (Eq. 11)                                  0.5244       0.5200  PASS
+[companion] Ratio V(opt)/V(Ember)                                    1.9225       1.9200  PASS
+[companion] Supply cost below grid, Ember [%]                       16.0396      16.0000  PASS
+[companion] Floor A: optimal minus Ember                            19.7668      19.8000  PASS
+[companion] alpha such that pi_p = 114 (Eq. 11)                      0.5244       0.5200  PASS
 LCOE_s minus asset LCOE, NPV-maximizing                             14.8862      14.9000  PASS
-Asset LCOE: Ember minus optimal                                     25.6139      25.6000  PASS
-G: optimal minus Ember                                              22.8587      22.9000  PASS
+[companion] Asset LCOE: Ember minus optimal                         25.6139      25.6000  PASS
+[companion] G: optimal minus Ember                                  22.8587      22.9000  PASS
 LCOE + G (threshold for negative LCOE_s)                           109.4106     109.4000  PASS
 Battery charge at zero/negative prices [MWh]                       756.9146     757.0000  PASS
 PV curtailed at zero/negative prices [MWh]                         622.9723     623.0000  PASS
@@ -93,12 +93,12 @@ Table 6 NPV-max., energy only Floor C.                              70.7364     
 Table 6 NPV-max., energy only Ceiling A.                           133.5937     133.6000  PASS
 Table 6 NPV-max., energy only Ceiling B.                            88.1885      88.2000  PASS
 Table 6 NPV-max., energy only Ceiling C.                           103.7941     103.8000  PASS
-Table 6 Ember configuration Floor A.                               112.1658     112.2000  PASS
-Table 6 Ember configuration Floor B.                               103.1267     103.1000  PASS
-Table 6 Ember configuration Floor C.                               103.1267     103.1000  PASS
-Table 6 Ember configuration Ceiling A.                             133.5937     133.6000  PASS
-Table 6 Ember configuration Ceiling B.                             124.5546     124.6000  PASS
-Table 6 Ember configuration Ceiling C.                             124.5546     124.6000  PASS
+[companion] Table 6 Ember configuration Floor A.                   112.1658     112.2000  PASS
+[companion] Table 6 Ember configuration Floor B.                   103.1267     103.1000  PASS
+[companion] Table 6 Ember configuration Floor C.                   103.1267     103.1000  PASS
+[companion] Table 6 Ember configuration Ceiling A.                 133.5937     133.6000  PASS
+[companion] Table 6 Ember configuration Ceiling B.                 124.5546     124.6000  PASS
+[companion] Table 6 Ember configuration Ceiling C.                 124.5546     124.6000  PASS
 Developer NPV with alpha = 0.5 [MUSD]                                1.8118       1.8100  PASS
 Subsidized NPV vs model objective [USD]                        5537814.7540 5537814.7540  PASS
 Table 7 Subsidy, same design Z                                      17.8391      17.8000  PASS
@@ -210,3 +210,25 @@ Reduction of those payments [%]                                     82.9291     
 Reduction of energy bought from the grid [%]                        72.2379      72.0000  PASS
 Battery replacement in year 10 [USD/MWh]                             6.7279       7.0000  PASS
 Wear cost of 30 USD/MWh discharged [USD/MWh]                        12.1522      12.0000  PASS
+Grid-only cost, first year 2024 [USD/MWh]                          111.0180     111.0000  PASS
+Floor A, first-year equivalent [USD/MWh]                            76.7847      76.8000  PASS
+Cost of supply below grid, energy only [%]                          24.7450      25.0000  PASS
+Energy delivered by the system to the load [MWh/yr]               6328.0419    6328.0000  PASS
+On-site PPA floor per MWh delivered [USD/MWh]                       83.7527      83.8000  PASS
+On-site PPA ceiling per MWh delivered [USD/MWh]                    140.7791     140.8000  PASS
+Self-built cost of supply at 10 % [USD/MWh]                        102.5579     102.6000  PASS
+Range with self-build option at 10 % [USD/MWh]                      10.1590      10.2000  PASS
+Spot-indexed grid payments X_b [USD/MWh]                            23.3732      23.4000  PASS
+Spot-indexed grid-only cost X_0 [USD/MWh]                           83.6575      83.7000  PASS
+V_A - V_C, premia difference 5 % [USD/MWh]                           2.0192       2.0000  PASS
+V_B - V_C, premia difference 5 % [USD/MWh]                           0.8506       0.9000  PASS
+V_A, rho_d = 10 %, rho_h = 0 [USD/MWh]                              37.1562      37.2000  PASS
+V_B, rho_d = 10 %, rho_h = 0 [USD/MWh]                              39.4935      39.5000  PASS
+V_C, rho_d = 10 %, rho_h = 0 [USD/MWh]                              41.1947      41.2000  PASS
+V_A, rho_h = 10 %, rho_d = 0 [USD/MWh]                              49.5605      49.6000  PASS
+V_B, rho_h = 10 %, rho_d = 0 [USD/MWh]                              47.2231      47.2000  PASS
+V_C, rho_h = 10 %, rho_d = 0 [USD/MWh]                              45.5220      45.5000  PASS
+dV/d volumetric charge [per USD/MWh]                                 0.8693       0.8700  PASS
+dV/d capacity charge, one block P1-P5 [per USD/kW-yr]                0.1374       0.1400  PASS
+dV/d export charge [per USD/MWh]                                    -0.2763      -0.2800  PASS
+Network revenue lost per MW of load [kUSD/yr]                      301.4631     300.0000  PASS

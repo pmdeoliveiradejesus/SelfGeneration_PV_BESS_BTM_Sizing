@@ -35,12 +35,10 @@ def mark(x,lab,up,c="k",bold=False):
                  arrowprops=dict(arrowstyle="-",color="0.5",lw=0.8))
 mark(LS,"Floor\n= $LCOE_s$\n92.4",False,C_RES,True)
 mark(102.1,"Self-consumption\nrule\n102.1",True,"0.45")
-mark(112.2,"",True,"0.45")
-ax2.annotate("Ember\ndesign\n112.2",(112.2,y),(118.5,y+1.1),ha="center",va="bottom",fontsize=12,arrowprops=dict(arrowstyle="-",color="0.5",lw=0.8))
 mark(L0,"Ceiling\n= $LCOE_0$\n133.6",False,C_RES,True)
 ax2.annotate("",(LS,y+4.0),(L0,y+4.0),arrowprops=dict(arrowstyle="<->",lw=1.2,color=C_UP))
 ax2.text((LS+L0)/2,y+4.25,"Surplus $V = NPV\\cdot CRF/W_L$ = 41.2",ha="center",va="bottom",fontsize=12.5,color=C_UP)
 ax2.annotate("",(LS,y-1.75),(102.1,y-1.75),arrowprops=dict(arrowstyle="<->",lw=1.2,color=C_DN))
-ax2.text(103.2,y-1.75,"value of optimal sizing\nand dispatch: 9.7",ha="left",va="center",fontsize=11.5,color=C_DN)
+ax2.text(103.2,y-1.75,"value of optimal sizing and\ndispatch (illustrative): 9.7",ha="left",va="center",fontsize=11.5,color=C_DN)
 #fig.text(0.5,0.015,"1 MW data center, Madrid, 2024 prices. Self-consumption rule: best design operated without price arbitrage.\nUnder risk neutrality, the same $V$ holds for a full-supply PPA, an on-site PPA, and a lease.",ha="center",va="bottom",fontsize=10.5,color="0.25",linespacing=1.3)
 fig.savefig("figures/fig_floor.pdf"); 
