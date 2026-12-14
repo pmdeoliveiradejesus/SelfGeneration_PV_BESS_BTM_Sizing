@@ -1,0 +1,117 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta, calc}
+
+% Colors: energy (green, solid), money (blue, dashed), equipment (gray, dotted)
+\definecolor{energygreen}{RGB}{22, 128, 61}
+\definecolor{finblue}{RGB}{37, 99, 235}
+\definecolor{assetgray}{RGB}{100, 116, 139}
+\definecolor{nodebg}{RGB}{248, 250, 252}
+\definecolor{nodeborder}{RGB}{100, 116, 139}
+
+\tikzset{
+  actor/.style={rectangle, rounded corners=4pt, draw=nodeborder, fill=nodebg,
+    thick, minimum width=3.0cm, text width=2.9cm, inner sep=2pt, minimum height=1.05cm, align=center,
+    font=\sffamily\normalsize\bfseries},
+  lab/.style={font=\sffamily\small, align=center, inner sep=1pt},
+  energy/.style={-{Stealth[length=2.4mm, width=2mm]}, draw=energygreen, line width=1.3pt},
+  energybi/.style={{Stealth[length=2.4mm, width=2mm]}-{Stealth[length=2.4mm, width=2mm]},
+    draw=energygreen, line width=1.3pt},
+  money/.style={-{Stealth[length=2.4mm, width=2mm]}, draw=finblue, line width=1.2pt, densely dashed},
+  moneybi/.style={{Stealth[length=2.4mm, width=2mm]}-{Stealth[length=2.4mm, width=2mm]},
+    draw=finblue, line width=1.2pt, densely dashed},
+  asset/.style={-{Stealth[length=2.4mm, width=2mm]}, draw=assetgray, line width=1.3pt, densely dotted},
+  paneltitle/.style={font=\sffamily\large\bfseries},
+  riskbox/.style={rectangle, rounded corners=3pt, draw=black!20, fill=black!3,
+    inner sep=4pt, text width=6.9cm, font=\sffamily\small, align=left},
+}
+\newcommand{\sub}[1]{{\small\mdseries #1}}
+
+% Common geometry of a panel: grid on top, third party left, prosumer right.
+\newcommand{\panelnodes}[4]{%
+  \node[paneltitle] at (0, 6.55) {#1};
+  \node[actor, minimum width=5.4cm, text width=5.2cm] (grid) at (0, 5.5) {Grid\\[-1pt]\sub{spot market and network}};
+  \node[actor] (tp) at (-2.45, 1.6) {Third party\\[-1pt]\sub{#2}};
+  \node[actor] (pro) at (2.45, 1.6) {Prosumer\\[-1pt]\sub{#3}};
+  \node[riskbox, anchor=north] at (0, 0.4) {#4};
+}
+
+\begin{document}
+\begin{tikzpicture}
+
+% ================= (a) Full-supply PPA =================
+\begin{scope}
+  \panelnodes{(a) Full-supply PPA}{owner and retailer}{load}{%
+    \textbf{Spot price risk:} purchases and exports with the third party\\
+    \textbf{Natural hedge:} kept by the third party\\
+    \textbf{Floor:} $LCOE_s$}
+  % grid <-> third party
+  \draw[energybi] (-2.4, 4.98) -- (-2.4, 2.13);
+  \draw[moneybi]  (-1.8, 4.98) -- (-1.8, 2.13);
+  \node[lab, anchor=west] at (-1.7, 3.75)
+    {\textcolor{energygreen}{residual purchases}\\\textcolor{energygreen}{and exports}\\[1pt]
+     \textcolor{finblue}{pays $G$, receives $S$}};
+  % third party <-> prosumer
+  \draw[energy] (-0.9, 1.85) -- (0.9, 1.85);
+  \draw[money]  (0.9, 1.3) -- (-0.9, 1.3);
+  \node[lab, anchor=south] at (0, 2.06) {\textcolor{energygreen}{whole}\\\textcolor{energygreen}{load}};
+  \node[lab, anchor=north] at (0, 1.18) {\textcolor{finblue}{$\pi_p$ per}\\\textcolor{finblue}{MWh of load}};
+\end{scope}
+
+% ================= (b) On-site PPA =================
+\begin{scope}[xshift=8.3cm]
+  \panelnodes{(b) On-site PPA}{owner and producer}{load}{%
+    \textbf{Spot price risk:} purchases with the prosumer, exports with the third party\\
+    \textbf{Natural hedge:} split between the parties\\
+    \textbf{Floor:} $LCOE - S - Z$}
+  % third party -> grid (exports)
+  \draw[energy] (-2.4, 2.13) -- (-2.4, 4.98);
+  \draw[money]  (-1.8, 4.98) -- (-1.8, 2.13);
+  \node[lab, anchor=west] at (-1.7, 3.75)
+    {\textcolor{energygreen}{exports}\\[1pt]\textcolor{finblue}{receives $S$}};
+  % grid -> prosumer (residual purchases)
+  \draw[energy] (1.8, 4.98) -- (1.8, 2.13);
+  \draw[money]  (2.4, 2.13) -- (2.4, 4.98);
+  \node[lab, anchor=east] at (1.7, 3.75)
+    {\textcolor{energygreen}{residual}\\\textcolor{energygreen}{purchases}\\[1pt]\textcolor{finblue}{pays $G$}};
+  % third party <-> prosumer
+  \draw[energy] (-0.9, 1.85) -- (0.9, 1.85);
+  \draw[money]  (0.9, 1.3) -- (-0.9, 1.3);
+  \node[lab, anchor=south] at (0, 2.06) {\textcolor{energygreen}{on-site}\\\textcolor{energygreen}{supply}};
+  \node[lab, anchor=north] at (0, 1.18) {\textcolor{finblue}{$\pi_p$ per}\\\textcolor{finblue}{MWh of load}};
+\end{scope}
+
+% ================= (c) Asset lease =================
+\begin{scope}[yshift=-8.4cm]
+  \panelnodes{(c) Asset lease}{owner (lessor)}{load; operates}{%
+    \textbf{Spot price risk:} purchases and exports with the prosumer\\
+    \textbf{Natural hedge:} kept by the prosumer\\
+    \textbf{Floor:} $LCOE - Z_I$}
+  % grid <-> prosumer
+  \draw[energybi] (1.8, 4.98) -- (1.8, 2.13);
+  \draw[moneybi]  (2.4, 4.98) -- (2.4, 2.13);
+  \node[lab, anchor=east] at (1.7, 3.75)
+    {\textcolor{energygreen}{purchases}\\\textcolor{energygreen}{and exports}\\[1pt]
+     \textcolor{finblue}{pays $G$,}\\\textcolor{finblue}{receives $S$}};
+  % third party -> prosumer (equipment) and fee
+  \draw[asset] (-0.9, 1.85) -- (0.9, 1.85);
+  \draw[money] (0.9, 1.3) -- (-0.9, 1.3);
+  \node[lab, anchor=south] at (0, 2.06) {\textcolor{assetgray}{PV and}\\\textcolor{assetgray}{battery}};
+  \node[lab, anchor=north] at (0, 1.18) {\textcolor{finblue}{fee $\pi_p$ per}\\\textcolor{finblue}{MWh of load}};
+\end{scope}
+
+% ================= Legend =================
+\node[draw=black!25, rounded corners=4pt, fill=white, inner sep=6pt, font=\sffamily\small,
+      align=left, anchor=west] at (4.6, -6.0) {%
+  \tikz{\draw[energy] (0,0) -- (0.9,0);}~Energy\\[3pt]
+  \tikz{\draw[money] (0,0) -- (0.9,0);}~Payments\\[3pt]
+  \tikz{\draw[asset] (0,0) -- (0.9,0);}~Equipment\\[6pt]
+  $G$: grid payments (energy and capacity)\\[2pt]
+  $S$: export revenue\\[2pt]
+  $\pi_p$: contract price\\[2pt]
+  $LCOE$: asset LCOE; $LCOE_s$: cost of supply\\[2pt]
+  $Z$, $Z_I$: subsidies (total, investment)};
+
+\end{tikzpicture}
+\end{document}

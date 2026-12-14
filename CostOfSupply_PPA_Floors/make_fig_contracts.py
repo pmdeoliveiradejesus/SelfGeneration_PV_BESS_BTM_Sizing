@@ -1,4 +1,4 @@
-"""Figure 3: bargaining ranges of an on-site PPA (B) and an asset lease (C).
+"""Figure 4: bargaining ranges of an on-site PPA (B) and an asset lease (C).
 
 Left panels build the floor and the ceiling of each arrangement from the levelized
 components of the NPV-maximizing design (Table 2 of the paper); right panels compare

@@ -20,7 +20,7 @@ This takes a few seconds and needs no optimizer or solver licence. It:
 - reads the model inputs in `data/inputs/` and the optimization results in `data/model_outputs/`;
 - applies the closed-form accounting of Section 3 of the paper (Eqs. 1–11, Tables 2 and 9);
 - writes Tables 5, 6 and 8 of the Utilities Policy paper, and the subsidy and carbon tables of the companion paper, to `tables/` (CSV and LaTeX);
-- writes Figure 1 of the paper (`fig_decomposition3.pdf`) and the figures of the companion paper to `figures/` (PDF); Figures 2 and 3 of the paper are drawn by `make_fig_floor.py` and `make_fig_contracts.py`;
+- writes Figure 2 of the paper (`fig_decomposition3.pdf`) and the figures of the companion paper to `figures/` (PDF); Figures 3 and 4 of the paper are drawn by `make_fig_floor.py` and `make_fig_contracts.py`, and Figure 1, a schematic of the three arrangements, by `figures/fig_arrangements.tex` (TikZ; `pdflatex fig_arrangements.tex`);
 - writes `key_numbers.txt`, which compares 252 reported numbers with the recomputed values: those of the Utilities Policy paper (tables, figures, and text) and, marked `[companion]`, those used only by the companion paper.
 
 The script exits with code 0 only if all of them match to the precision reported.
@@ -37,9 +37,10 @@ Table and figure numbers refer to the Utilities Policy version of the paper. Som
 | Table 7 (levelized costs reported) | `key_numbers.txt` | as Tables 5 and 6 |
 | Zero and negative prices (532 h, 247 h, 757 MWh, 623 MWh, 77 MWh) | `key_numbers.txt` | `data/inputs/lambda_spain_localtime.inc`, `hourly/solution_optimal.csv` |
 | Table 8 (contract price bounds, Proposition 2) | `tables/table6_bounds.*` (Ember rows: companion paper) | as Table 5 |
-| Figure 1 (decomposition of $LCOE_s$: two NPV-maximizing designs and the best design under the rule) | `figures/fig_decomposition3.pdf` | as Tables 5 and 6 |
-| Figure 2 (floor price of a full-supply PPA) | `figures/fig_floor.pdf` (`make_fig_floor.py`) | Tables 5 and 6 |
-| Figure 3 (bargaining ranges of the on-site PPA and the lease) | `figures/fig_contracts.pdf` (`make_fig_contracts.py`) | Tables 5 and 6 |
+| Figure 1 (the three contract arrangements, schematic) | `figures/fig_arrangements.pdf` (`fig_arrangements.tex`) | Table 2 |
+| Figure 2 (decomposition of $LCOE_s$: two NPV-maximizing designs and the best design under the rule) | `figures/fig_decomposition3.pdf` | as Tables 5 and 6 |
+| Figure 3 (floor price of a full-supply PPA) | `figures/fig_floor.pdf` (`make_fig_floor.py`) | Tables 5 and 6 |
+| Figure 4 (bargaining ranges of the on-site PPA and the lease) | `figures/fig_contracts.pdf` (`make_fig_contracts.py`) | Tables 5 and 6 |
 | Figures quoted in the text (asset LCOE per MWh produced 72.1 and per MWh used 79.3; extra purchases 1.6; network and regulated payments 364 → 62 kUSD/yr, −83 %; battery replacement ~7 and wear ~12 USD/MWh) | `key_numbers.txt`, section 8c of `reproduce.py` | `results_summary_optimal.csv`, `results_rule_*.csv`, `hourly/solution_optimal.csv`, `data/inputs/psi.inc` |
 | Self-build outside option (Eq. 7: 131.5, 102.6, 10.2 and 11.8 USD/MWh at a 10 % discount rate), Proposition 3 (gross and net exposures: $X_b$ = 23.4, $X_0$ = 83.7, $N$ = 6.4, ranges 37.2–49.6 USD/MWh), wear cost in the three designs of Table 6 (12.2, 10.6, 7.8; floors with wear 111.1 and 109.9; gap 5.3), generation tax on exports (1.2), Table 9 (first-order tariff effects 0.87, 0.14, −0.28; payments reduced by ~300 kUSD/yr per MW), first-year equivalents (111.0, 76.8), on-site PPA per MWh delivered (83.8, 140.8) | `key_numbers.txt`, section 8d of `reproduce.py` | `results_summary_optimal.csv`, `hourly/solution_optimal.csv`, `data/inputs/` |
 | Companion paper: 30 % investment subsidy | `tables/table7_subsidy.*` | `results_summary_optimal.csv`, `_sub30.csv` |
@@ -139,10 +140,10 @@ python rule_dispatch.py --grid   # grid search of the best design under the rule
 
 Note: the best design under the rule lies at the longest duration of the grid (6 h); evaluating durations of 8 and 10 h (PV 4.5–6.5 MWp, battery 4–12 MWh) with `rule_dispatch.evaluate` gives lower NPVs.
 
-### Figure 2 (floor price of a full-supply PPA)
+### Figure 3 (floor price of a full-supply PPA)
 
 `python make_fig_floor.py` draws `figures/fig_floor.pdf` from the values of Tables 5 and 6.
 
-### Figure 3 (bargaining ranges of the on-site PPA and the lease)
+### Figure 4 (bargaining ranges of the on-site PPA and the lease)
 
 `python make_fig_contracts.py` draws `figures/fig_contracts.pdf` from the levelized components of Tables 5 and 6.

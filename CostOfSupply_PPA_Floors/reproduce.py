@@ -345,7 +345,7 @@ plt.rcParams.update({"font.family": "serif", "font.size": 8, "axes.spines.top": 
                      "axes.spines.right": False, "axes.linewidth": 0.6, "legend.frameon": False})
 C_COST, C_UP, C_DN, C_SUB, C_RES = "#4a4a4a", "#c0504d", "#4f81bd", "#9bbb59", "#1f1f1f"
 
-# Figure 1: decomposition of the cost of supply.
+# Figure 2 of the Utilities Policy version: decomposition of the cost of supply.
 # Paper 1 (floor) uses the three unsubsidized designs; paper 2 (subsidies) adds panel (d).
 _rb = pd.read_csv(os.path.join(DOUT, "results_rule_best.csv")).iloc[0]
 _RULE = dict(LCOE=_rb.asset_LCOE, G=_rb.G, S=_rb.S, Z=0.0, LS=_rb.LCOE_s)
