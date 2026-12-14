@@ -200,3 +200,12 @@ Tab optvalue rule/best design S                                     10.3178     
 Tab optvalue rule/best design LCOE_s                               102.0619     102.1000  PASS
 Tab optvalue rule/best design NPV [MUSD]                             2.7736       2.7700  PASS
 Tab optvalue rule LCOE_0                                           133.5937     133.6000  PASS
+Asset LCOE per MWh produced [USD/MWh]                               72.1201      72.1000  PASS
+Extra purchases, optimal vs rule dispatch [USD/MWh]                  1.6100       1.6000  PASS
+Energy-only floor minus best rule floor, "about 2" [USD/MWh]         1.5260       2.0000  PASS
+Network/regulated + capacity payments, grid only [kUSD/yr]         363.5192     364.0000  PASS
+Network/regulated + capacity payments, optimal [kUSD/yr]            62.0561      62.0000  PASS
+Reduction of those payments [%]                                     82.9291      83.0000  PASS
+Reduction of energy bought from the grid [%]                        72.2379      72.0000  PASS
+Battery replacement in year 10 [USD/MWh]                             6.7279       7.0000  PASS
+Wear cost of 30 USD/MWh discharged [USD/MWh]                        12.1522      12.0000  PASS

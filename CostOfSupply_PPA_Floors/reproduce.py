@@ -439,6 +439,33 @@ for lab, r, rep in [("rule/optimal design", rule_opt, (77.5, 36.9, 9.5, 104.9, 2
 check("Tab optvalue rule LCOE_0", rule_opt.LCOE_0, 133.6, 0.05)
 
 # ---------------------------------------------------------------------------
+# 8c. Figures quoted in the text of the Utilities Policy version (v6)
+# ---------------------------------------------------------------------------
+d_opt = opt["_d"]
+# asset LCOE per MWh produced (Section 3.2): same costs divided by the PV output
+lcoe_prod = opt["LCOE"] * WL / (d_opt["PV generated wpvmx"] / 1e3)
+check("Asset LCOE per MWh produced [USD/MWh]", lcoe_prod, 72.1, 0.05)
+# additional energy purchases of the optimal dispatch vs the rule, same design (Section 4.2)
+dEb = K * (d_opt["Energy purchases Eb"] - rule_opt.Eb) / WL
+check("Extra purchases, optimal vs rule dispatch [USD/MWh]", dEb, 1.6, 0.05)
+# gain of the energy-only design over the best rule design (Sections 4.2, 5)
+check("Energy-only floor minus best rule floor, \"about 2\" [USD/MWh]", rule_best.LCOE_s - noc["LS"], 2, 0.5)
+# network and regulated charges plus capacity payments of the customer (Section 1)
+hourly = pd.read_csv(os.path.join(DOUT, "hourly", "solution_optimal.csv"))
+reg0 = float(np.sum(psi * P["load_kw"] * plu)) * P["usd_per_eur"]
+reg1 = float(np.sum(psi * hourly["Pb"].values)) * P["usd_per_eur"]
+cp0 = d_opt["Capacity charges without project CP0"]; cp1 = d_opt["Capacity charges CP"]
+check("Network/regulated + capacity payments, grid only [kUSD/yr]", (reg0 + cp0) / 1e3, 364, 0.5)
+check("Network/regulated + capacity payments, optimal [kUSD/yr]", (reg1 + cp1) / 1e3, 62, 0.5)
+check("Reduction of those payments [%]", 100 * (1 - (reg1 + cp1) / (reg0 + cp0)), 83, 0.5)
+check("Reduction of energy bought from the grid [%]", 100 * (1 - opt["Wb"] / WL), 72, 0.5)
+# battery degradation, arithmetic on the optimal solution (Section 4.1)
+repl = d_opt["BESS battery cost"] * P["soft"] * 0.6 / (1 + i) ** 10      # cells replaced in year 10 at 60 % of cost
+check("Battery replacement in year 10 [USD/MWh]", repl * CRF / WL, 7, 0.5)
+wear = 30.0 * d_opt["BESS discharged Wd"] / 1e3                          # 30 USD per MWh discharged
+check("Wear cost of 30 USD/MWh discharged [USD/MWh]", K * wear / WL, 12, 0.5)
+
+# ---------------------------------------------------------------------------
 # 9. Report
 # ---------------------------------------------------------------------------
 with open(os.path.join(HERE, "key_numbers.txt"), "w") as f:
