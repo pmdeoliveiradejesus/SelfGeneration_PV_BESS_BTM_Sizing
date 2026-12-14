@@ -218,10 +218,27 @@ On-site PPA floor per MWh delivered [USD/MWh]                       83.7527     
 On-site PPA ceiling per MWh delivered [USD/MWh]                    140.7791     140.8000  PASS
 Self-built cost of supply at 10 % [USD/MWh]                        102.5579     102.6000  PASS
 Range with self-build option at 10 % [USD/MWh]                      10.1590      10.2000  PASS
+Grid-only cost at the prosumer's rate of 10 % [USD/MWh]            131.5193     131.5000  PASS
+Self-build range, escalating price, developer basis [USD/MWh]        11.7765      11.8000  PASS
 Spot-indexed grid payments X_b [USD/MWh]                            23.3732      23.4000  PASS
 Spot-indexed grid-only cost X_0 [USD/MWh]                           83.6575      83.7000  PASS
-V_A - V_C, premia difference 5 % [USD/MWh]                           2.0192       2.0000  PASS
-V_B - V_C, premia difference 5 % [USD/MWh]                           0.8506       0.9000  PASS
+Net spot exposure N = |X_b - X_s| [USD/MWh]                          6.3616       6.4000  PASS
+Net: V_A, rho_d = 10 %, rho_h = 0 [USD/MWh]                         40.5585      40.6000  PASS
+Net: V_B, rho_d = 10 %, rho_h = 0 [USD/MWh]                         39.4935      39.5000  PASS
+Net: V_C, rho_d = 10 %, rho_h = 0 [USD/MWh]                         41.1947      41.2000  PASS
+Net: V_A, rho_h = 10 %, rho_d = 0 [USD/MWh]                         49.5605      49.6000  PASS
+Net: V_B, rho_h = 10 %, rho_d = 0 [USD/MWh]                         47.2231      47.2000  PASS
+Net: V_C, rho_h = 10 %, rho_d = 0 [USD/MWh]                         48.9243      48.9000  PASS
+Gross: V_A, equal premia 10 % [USD/MWh]                             45.5220      45.5000  PASS
+Gross: V_B, equal premia 10 % [USD/MWh]                             45.5220      45.5000  PASS
+Gross: V_C, equal premia 10 % [USD/MWh]                             45.5220      45.5000  PASS
+Net: V_A, equal premia 10 % [USD/MWh]                               48.9243      48.9000  PASS
+Net: V_B, equal premia 10 % [USD/MWh]                               45.5220      45.5000  PASS
+Net: V_C, equal premia 10 % [USD/MWh]                               48.9243      48.9000  PASS
+Generation tax of 7 % on export revenue [USD/MWh]                    1.1908       1.2000  PASS
+Wear cost 30 USD/MWh, NPV-maximizing design [USD/MWh]               12.1522      12.2000  PASS
+Wear cost 30 USD/MWh, best design under the rule [USD/MWh]           7.8021       7.8000  PASS
+Floor gap rule minus optimal, with wear [USD/MWh]                    5.3128       5.3000  PASS
 V_A, rho_d = 10 %, rho_h = 0 [USD/MWh]                              37.1562      37.2000  PASS
 V_B, rho_d = 10 %, rho_h = 0 [USD/MWh]                              39.4935      39.5000  PASS
 V_C, rho_d = 10 %, rho_h = 0 [USD/MWh]                              41.1947      41.2000  PASS
@@ -231,4 +248,4 @@ V_C, rho_h = 10 %, rho_d = 0 [USD/MWh]                              45.5220     
 dV/d volumetric charge [per USD/MWh]                                 0.8693       0.8700  PASS
 dV/d capacity charge, one block P1-P5 [per USD/kW-yr]                0.1374       0.1400  PASS
 dV/d export charge [per USD/MWh]                                    -0.2763      -0.2800  PASS
-Network revenue lost per MW of load [kUSD/yr]                      301.4631     300.0000  PASS
+Reduction of payments for charges psi and capacity, per MW of load [kUSD/yr]       301.4631     300.0000  PASS

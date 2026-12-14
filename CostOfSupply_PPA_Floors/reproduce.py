@@ -495,6 +495,9 @@ def lev_at(d, r_):
 ls_h, l0_h = lev_at(d_opt, 0.10)
 check("Self-built cost of supply at 10 % [USD/MWh]", ls_h, 102.6, 0.05)
 check("Range with self-build option at 10 % [USD/MWh]", min(l0_h, ls_h) - opt["LS"], 10.2, 0.05)
+check("Grid-only cost at the prosumer's rate of 10 % [USD/MWh]", l0_h, 131.5, 0.05)
+_kh = (0.10 * 1.10 ** n / (1.10 ** n - 1)) / ((0.10 - e) / (1 - ((1 + e) / 1.10) ** n))
+check("Self-build range, escalating price, developer basis [USD/MWh]", (min(l0_h, ls_h) / _kh - opt["LS"] / K) * K, 11.8, 0.05)
 # risk premia (Proposition 3)
 lam = read_inc("lambda_spain_localtime.inc")
 Xb = K * P["usd_per_eur"] * float(np.sum(lam * hourly["Pb"].values)) / WL
@@ -505,15 +508,27 @@ check("Spot-indexed grid-only cost X_0 [USD/MWh]", X0, 83.7, 0.05)
 def Vk(rh, rd):
     base = opt["V"] + rh * (X0 - Xb - Xs)
     return [base + (rh - rd) * x for x in (Xb + Xs, Xs, 0.0)]
-check("V_A - V_C, premia difference 5 % [USD/MWh]", 0.05 * (Xb + Xs), 2.0, 0.05)
-check("V_B - V_C, premia difference 5 % [USD/MWh]", 0.05 * Xs, 0.9, 0.05)
+N = abs(Xb - Xs)
+check("Net spot exposure N = |X_b - X_s| [USD/MWh]", N, 6.4, 0.05)
+def Vnet(rh, rd):
+    return [opt["V"] + rh * (X0 - eh) - rd * ed for ed, eh in ((N, 0.0), (Xs, Xb), (0.0, N))]
+for k_, rv in zip(range(3), (40.6, 39.5, 41.2)): check(f"Net: V_{'ABC'[k_]}, rho_d = 10 %, rho_h = 0 [USD/MWh]", Vnet(0.0, 0.10)[k_], rv, 0.05)
+for k_, rv in zip(range(3), (49.6, 47.2, 48.9)): check(f"Net: V_{'ABC'[k_]}, rho_h = 10 %, rho_d = 0 [USD/MWh]", Vnet(0.10, 0.0)[k_], rv, 0.05)
+for k_, rv in zip(range(3), (45.5, 45.5, 45.5)): check(f"Gross: V_{'ABC'[k_]}, equal premia 10 % [USD/MWh]", Vk(0.10, 0.10)[k_], rv, 0.05)
+for k_, rv in zip(range(3), (48.9, 45.5, 48.9)): check(f"Net: V_{'ABC'[k_]}, equal premia 10 % [USD/MWh]", Vnet(0.10, 0.10)[k_], rv, 0.05)
+# wear cost applied to both arms of the value-of-optimization comparison (Section 4.2)
+wear_rule = K * 30.0 * rule_best.Wd / 1e3 / WL
+check("Generation tax of 7 % on export revenue [USD/MWh]", 0.07 * opt["S"], 1.2, 0.05)
+check("Wear cost 30 USD/MWh, NPV-maximizing design [USD/MWh]", K * wear / WL, 12.2, 0.05)
+check("Wear cost 30 USD/MWh, best design under the rule [USD/MWh]", wear_rule, 7.8, 0.05)
+check("Floor gap rule minus optimal, with wear [USD/MWh]", (rule_best.LCOE_s + wear_rule) - (opt["LS"] + K * wear / WL), 5.3, 0.05)
 for k_, rv in zip(range(3), (37.2, 39.5, 41.2)): check(f"V_{'ABC'[k_]}, rho_d = 10 %, rho_h = 0 [USD/MWh]", Vk(0.0, 0.10)[k_], rv, 0.05)
 for k_, rv in zip(range(3), (49.6, 47.2, 45.5)): check(f"V_{'ABC'[k_]}, rho_h = 10 %, rho_d = 0 [USD/MWh]", Vk(0.10, 0.0)[k_], rv, 0.05)
 # first-order tariff effects (Eq. envelope, Table tab:tariffs), per 1 USD
 check("dV/d volumetric charge [per USD/MWh]", K * (WL - opt["Wb"]) / WL, 0.87, 0.005)
 check("dV/d capacity charge, one block P1-P5 [per USD/kW-yr]", K * P["contracted_kw"] / WL, 0.14, 0.005)
 check("dV/d export charge [per USD/MWh]", -K * opt["Ws"] / WL, -0.28, 0.005)
-check("Network revenue lost per MW of load [kUSD/yr]", (reg0 + cp0 - reg1 - cp1) / 1e3, 300, 2.0)
+check("Reduction of payments for charges psi and capacity, per MW of load [kUSD/yr]", (reg0 + cp0 - reg1 - cp1) / 1e3, 300, 2.0)
 
 # ---------------------------------------------------------------------------
 # 9. Report

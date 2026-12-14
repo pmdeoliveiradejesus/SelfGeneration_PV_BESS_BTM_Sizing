@@ -6,7 +6,7 @@ This folder of the repository [SelfGeneration_PV_BESS_BTM_Sizing](https://github
 
 **Companion paper:** P. M. De Oliveira-De Jesus, *Subsidizing prosumers that choose their own size* (working paper), which uses the subsidy and carbon runs of this folder.
 
-**Contact:** Paulo M. De Oliveira-De Jesus, Department of Electrical and Electronic Engineering, Universidad de los Andes, Bogotá, Colombia.
+**Contact:** Paulo M. De Oliveira-De Jesus, School of Engineering, Universidad de los Andes, Bogotá, Colombia.
 
 ## One command
 
@@ -21,7 +21,7 @@ This takes a few seconds and needs no optimizer or solver licence. It:
 - applies the closed-form accounting of Section 3 of the paper (Eqs. 1–11, Tables 2 and 9);
 - writes Tables 5, 6 and 8 of the Utilities Policy paper, and the subsidy and carbon tables of the companion paper, to `tables/` (CSV and LaTeX);
 - writes Figure 1 of the paper (`fig_decomposition3.pdf`) and the figures of the companion paper to `figures/` (PDF); Figures 2 and 3 of the paper are drawn by `make_fig_floor.py` and `make_fig_contracts.py`;
-- writes `key_numbers.txt`, which compares 232 reported numbers with the recomputed values: those of the Utilities Policy paper (tables, figures, and text) and, marked `[companion]`, those used only by the companion paper.
+- writes `key_numbers.txt`, which compares 249 reported numbers with the recomputed values: those of the Utilities Policy paper (tables, figures, and text) and, marked `[companion]`, those used only by the companion paper.
 
 The script exits with code 0 only if all of them match to the precision reported.
 
@@ -41,7 +41,7 @@ Table and figure numbers refer to the Utilities Policy version of the paper.
 | Figure 2 (floor price of a full-supply PPA) | `figures/fig_floor.pdf` (`make_fig_floor.py`) | Tables 5 and 6 |
 | Figure 3 (bargaining ranges of the on-site PPA and the lease) | `figures/fig_contracts.pdf` (`make_fig_contracts.py`) | Tables 5 and 6 |
 | Figures quoted in the text (asset LCOE per MWh produced 72.1 and per MWh used 79.3; extra purchases 1.6; network and regulated payments 364 → 62 kUSD/yr, −83 %; battery replacement ~7 and wear ~12 USD/MWh) | `key_numbers.txt`, section 8c of `reproduce.py` | `results_summary_optimal.csv`, `results_rule_*.csv`, `hourly/solution_optimal.csv`, `data/inputs/psi.inc` |
-| Self-build outside option (Eq. 7: 102.6 and 10.2 USD/MWh at a 10 % discount rate), Proposition 3 (risk premia: $X_b$ = 23.4, $X_0$ = 83.7, ranges 37.2–49.6 USD/MWh), Table 9 (first-order tariff effects 0.87, 0.14, −0.28; revenue lost ~300 kUSD/yr per MW), first-year equivalents (111.0, 76.8), on-site PPA per MWh delivered (83.8, 140.8) | `key_numbers.txt`, section 8d of `reproduce.py` | `results_summary_optimal.csv`, `hourly/solution_optimal.csv`, `data/inputs/` |
+| Self-build outside option (Eq. 7: 131.5, 102.6, 10.2 and 11.8 USD/MWh at a 10 % discount rate), Proposition 3 (gross and net exposures: $X_b$ = 23.4, $X_0$ = 83.7, $N$ = 6.4, ranges 37.2–49.6 USD/MWh), wear cost in both arms of Table 6 (12.2, 7.8, gap 5.3), generation tax on exports (1.2), Table 9 (first-order tariff effects 0.87, 0.14, −0.28; payments reduced by ~300 kUSD/yr per MW), first-year equivalents (111.0, 76.8), on-site PPA per MWh delivered (83.8, 140.8) | `key_numbers.txt`, section 8d of `reproduce.py` | `results_summary_optimal.csv`, `hourly/solution_optimal.csv`, `data/inputs/` |
 | Companion paper: 30 % investment subsidy | `tables/table7_subsidy.*` | `results_summary_optimal.csv`, `_sub30.csv` |
 | Companion paper: subsidy sweep, 0–50 % | `figures/fig_sweep.pdf`, `tables/figure2_subsidy_sweep.*` | `results_summary_sub05.csv` … `_sub50.csv` |
 | Companion paper: carbon thresholds (16.0 USD/MWh, 156 and 43 USD/t) | `tables/table8_carbon.*`, `figures/fig_carbon.pdf` | as above, plus emission factors in `reproduce.py`, section 1 |
@@ -102,11 +102,13 @@ for s in 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40 0.45 0.50; do python sizing_mod
 - The runs at 40, 45, and 50 % subsidy stopped at the 900 s time limit, with relative MIP gaps of 0.47 %, 0.40 %, and 0.28 %.
 - All other runs are proven optimal.
 
+**Battery state of charge.** As in the published model, the initial state of charge is free and the cyclic condition is not imposed (the constraint is commented out in `sizing_model.py`); imposing it lowers the Madrid NPV by 0.2 %.
+
 **Non-unique dispatch.** The 2024 Spanish spot price is exactly zero in 532 hours. In those hours, selling or curtailing PV gives the same NPV. Other solvers may therefore return a different split between `Ws` and curtailment, with the same NPV and the same $LCOE_s$.
 
 ## Computational cost of the subsidy sweep
 
-`docs/computational_report_subsidy_sweep.pdf` documents the model size, the computing environment, the solve time and MIP gap of each run of Figure 2, and the costs of reproduction. The solver logs of every run are in `data/model_outputs/solver_logs/`.
+`docs/computational_report_subsidy_sweep.pdf` documents the model size, the computing environment, the solve time and MIP gap of each run of the subsidy sweep of the companion paper, and the costs of reproduction. The solver logs of every run are in `data/model_outputs/solver_logs/`.
 
 ## Software used
 
@@ -132,6 +134,8 @@ cd model
 python rule_dispatch.py          # NPV-maximizing design under the rule -> results_rule_optimal.csv
 python rule_dispatch.py --grid   # grid search of the best design under the rule (about 1 min) -> results_rule_grid.csv, results_rule_best.csv
 ```
+
+Note: the best design under the rule lies at the longest duration of the grid (6 h); evaluating durations of 8 and 10 h (PV 4.5–6.5 MWp, battery 4–12 MWh) with `rule_dispatch.evaluate` gives lower NPVs.
 
 ### Figure 2 (floor price of a full-supply PPA)
 
