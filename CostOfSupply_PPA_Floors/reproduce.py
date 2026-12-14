@@ -439,17 +439,19 @@ for lab, r, rep in [("rule/optimal design", rule_opt, (77.5, 36.9, 9.5, 104.9, 2
 check("Tab optvalue rule LCOE_0", rule_opt.LCOE_0, 133.6, 0.05)
 
 # ---------------------------------------------------------------------------
-# 8c. Figures quoted in the text of the Utilities Policy version (v6)
+# 8c. Figures quoted in the text of the Utilities Policy version
 # ---------------------------------------------------------------------------
 d_opt = opt["_d"]
 # asset LCOE per MWh produced (Section 3.2): same costs divided by the PV output
 lcoe_prod = opt["LCOE"] * WL / (d_opt["PV generated wpvmx"] / 1e3)
 check("Asset LCOE per MWh produced [USD/MWh]", lcoe_prod, 72.1, 0.05)
+lcoe_used = opt["LCOE"] * WL / (d_opt["PV used wpv"] / 1e3)
+check("Asset LCOE per MWh of PV energy used [USD/MWh]", lcoe_used, 79.3, 0.05)
 # additional energy purchases of the optimal dispatch vs the rule, same design (Section 4.2)
 dEb = K * (d_opt["Energy purchases Eb"] - rule_opt.Eb) / WL
 check("Extra purchases, optimal vs rule dispatch [USD/MWh]", dEb, 1.6, 0.05)
 # gain of the energy-only design over the best rule design (Sections 4.2, 5)
-check("Energy-only floor minus best rule floor, \"about 2\" [USD/MWh]", rule_best.LCOE_s - noc["LS"], 2, 0.5)
+check("Energy-only floor minus best rule floor, \"about 1.5\" [USD/MWh]", rule_best.LCOE_s - noc["LS"], 1.5, 0.05)
 # network and regulated charges plus capacity payments of the customer (Section 1)
 hourly = pd.read_csv(os.path.join(DOUT, "hourly", "solution_optimal.csv"))
 reg0 = float(np.sum(psi * P["load_kw"] * plu)) * P["usd_per_eur"]
