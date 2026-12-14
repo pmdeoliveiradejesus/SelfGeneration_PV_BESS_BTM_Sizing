@@ -521,6 +521,10 @@ wear_rule = K * 30.0 * rule_best.Wd / 1e3 / WL
 check("Generation tax of 7 % on export revenue [USD/MWh]", 0.07 * opt["S"], 1.2, 0.05)
 check("Wear cost 30 USD/MWh, NPV-maximizing design [USD/MWh]", K * wear / WL, 12.2, 0.05)
 check("Wear cost 30 USD/MWh, best design under the rule [USD/MWh]", wear_rule, 7.8, 0.05)
+wear_noc = K * 30.0 * noc["_d"]["BESS discharged Wd"] / 1e3 / WL
+check("Wear cost 30 USD/MWh, energy-only design [USD/MWh]", wear_noc, 10.6, 0.05)
+check("Energy-only floor with wear [USD/MWh]", noc["LS"] + wear_noc, 111.1, 0.05)
+check("Best rule floor with wear [USD/MWh]", rule_best.LCOE_s + wear_rule, 109.9, 0.05)
 check("Floor gap rule minus optimal, with wear [USD/MWh]", (rule_best.LCOE_s + wear_rule) - (opt["LS"] + K * wear / WL), 5.3, 0.05)
 for k_, rv in zip(range(3), (37.2, 39.5, 41.2)): check(f"V_{'ABC'[k_]}, rho_d = 10 %, rho_h = 0 [USD/MWh]", Vk(0.0, 0.10)[k_], rv, 0.05)
 for k_, rv in zip(range(3), (49.6, 47.2, 45.5)): check(f"V_{'ABC'[k_]}, rho_h = 10 %, rho_d = 0 [USD/MWh]", Vk(0.10, 0.0)[k_], rv, 0.05)

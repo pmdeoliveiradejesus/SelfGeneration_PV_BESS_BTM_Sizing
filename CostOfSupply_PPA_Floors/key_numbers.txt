@@ -238,6 +238,9 @@ Net: V_C, equal premia 10 % [USD/MWh]                               48.9243     
 Generation tax of 7 % on export revenue [USD/MWh]                    1.1908       1.2000  PASS
 Wear cost 30 USD/MWh, NPV-maximizing design [USD/MWh]               12.1522      12.2000  PASS
 Wear cost 30 USD/MWh, best design under the rule [USD/MWh]           7.8021       7.8000  PASS
+Wear cost 30 USD/MWh, energy-only design [USD/MWh]                  10.5900      10.6000  PASS
+Energy-only floor with wear [USD/MWh]                              111.1260     111.1000  PASS
+Best rule floor with wear [USD/MWh]                                109.8640     109.9000  PASS
 Floor gap rule minus optimal, with wear [USD/MWh]                    5.3128       5.3000  PASS
 V_A, rho_d = 10 %, rho_h = 0 [USD/MWh]                              37.1562      37.2000  PASS
 V_B, rho_d = 10 %, rho_h = 0 [USD/MWh]                              39.4935      39.5000  PASS
