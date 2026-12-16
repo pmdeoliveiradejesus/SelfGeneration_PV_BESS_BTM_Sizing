@@ -2,7 +2,7 @@
 
 Code and data for:
 
-P. M. De Oliveira-De Jesus, J. M. Yusta, *A sizing and dispatch optimization model for behind-the-meter solar and storage* (submitted to Journal of Energy Storage).
+P. M. De Oliveira-De Jesus, J. M. Yusta, *A multi-year sizing and dispatch optimization model for behind-the-meter solar and storage* (submitted to Journal of Energy Storage).
 
 It extends the single-year model of De Oliveira-De Jesus et al., J. Energy Storage 180 (2026) 124014 (folder `EnergyStorage_Optimization` of this repository) to:
 
