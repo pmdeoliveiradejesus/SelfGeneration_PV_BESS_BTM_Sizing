@@ -24,7 +24,9 @@ SUMM = sys.argv[1]
 SOLVER = next((a.split('=')[1] for a in sys.argv if a.startswith('--solver=')), 'gurobi')
 PASOS = int(next((a.split('=')[1] for a in sys.argv if a.startswith('--pasos=')), 1))
 d = {r['Variable']: r['Value'] for r in csv.DictReader(open(SUMM, encoding='utf-8'))}
-EXCF = {'exact': ['--excesos'], 'l1': ['--excesos=l1']}.get(d.get('Excess-power term', ''), [])   # same tariff model as the design
+EXCF = {'exact': ['--excesos'], 'True': ['--excesos'], 'l1': ['--excesos=l1']}.get(d.get('Excess-power term', ''), [])   # same tariff model as the design
+if '--l1' in sys.argv:            # linear bound for the dispatch (charges still evaluated with the exact norm)
+    EXCF = ['--excesos=l1']
 tag0 = d['Tag']
 f = lambda k: float(d[k])
 d_pv, d_b, eol, rho = f('d_pv'), f('d_b'), f('EOL'), f('rho')
@@ -32,7 +34,8 @@ i, n, e = f('Discount rate i'), 20, 0.025
 Sc, cb = 1.2, f('CAPEX_BESS unit')
 C, z = f('BESS capacity C'), round(f('Battery replaced (z)'))
 R = n // 2
-years = list(range(2007, 2024)) if d['Conjunto'] in ('17years', '17years_aj') else \
+years = ['publicado'] if d['Conjunto'] == 'publicado' else \
+        list(range(2007, 2024)) if d['Conjunto'] in ('17years', '17years_aj') else \
         [y for y in range(2007, 2024) if y not in (2021, 2022)] if d['Conjunto'] == '15years' else None
 assert years, 'validation implemented for 17years / 15years designs'
 ks = sorted(set(list(range(1, n + 1, PASOS)) + [n] + ([R, R + 1] if z else [])))
@@ -62,7 +65,7 @@ for k in ks:
     cpv, cbs = caps(k)
     vals = []
     for y in years:
-        args = [sys.executable, 'pvbess_multianual.py', f'y{y}', f'--solver={SOLVER}', f'--fijar={SUMM}',
+        args = [sys.executable, 'pvbess_multianual.py', y if isinstance(y, str) else f'y{y}', f'--solver={SOLVER}', f'--fijar={SUMM}',
                 f'--cap-pv={cpv:.6f}', f'--cap-bess={cbs:.6f}', '--sin-horario', f'--tag=vd{k}'] + EXCF
         r = subprocess.run(args, capture_output=True, text=True)
         out = [l for l in r.stdout.splitlines() if 'Written results_summary_' in l]
