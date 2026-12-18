@@ -1,0 +1,63 @@
+Variable,Value,Unit
+Conjunto,17years,-
+Solver,Gurobi,-
+Solve time,218.82439351081848,s
+Columns,1191370,-
+Rows,1787050,-
+Binaries,297840,-
+Optimized contracting,True,-
+Fixed design from,,-
+Cyclic SOC,True,-
+Years,17,-
+Status,Optimal,-
+NPV bound (Gurobi best bound),4353670.907626152,USD
+MIP gap,2.1391662217374264e-16,-
+BESS capacity C,7097.536684155014,kWh
+BESS inverter,1519.1979235677718,kW
+PV capacity,5226.8679522460925,kWp
+PV inverter,3519.197923567772,kW
+Contracted capacity P1,590.1598417101528,kW
+Contracted capacity P2,1000.0,kW
+Contracted capacity P3,1000.0,kW
+Contracted capacity P4,1000.0,kW
+Contracted capacity P5,1000.0,kW
+Contracted capacity P6,1000.0,kW
+Load energy Wl,8760000.0,kWh/yr
+Energy bought Wb,3487903.4992620773,kWh/yr
+Energy sold Ws,2147378.542596133,kWh/yr
+Energy bought in P1-P5,528731.9553482675,kWh/yr
+Max purchase in P1-P5,1000.0,kW
+BESS charged Wc,2251465.3882661182,kWh/yr
+BESS discharged Wd,2085338.2227758213,kWh/yr
+PV generated wpvmx,8038657.730020875,kWh/yr
+PV used wpv,7585602.208824352,kWh/yr
+PV clipping,453055.52119652275,kWh/yr
+Initial SOC,354.8768342077506,kWh
+Final SOC,354.8768342077506,kWh
+CAPEX I0,4299494.463243201,USD
+Battery replacement (PV),0.0,USD
+Degradation,none,-
+Replacement cost factor,0.0,-
+f_pv,1.0,-
+f_bess,1.0,-
+Equivalent cycles per year,339.2116301271171,-
+O&M of assets,107211.31583959074,USD/yr
+Energy purchases Eb,341332.95500810334,USD/yr
+Energy sales Es,171446.63723609294,USD/yr
+Capacity charges CP,51314.56598591323,USD/yr
+Purchases without project Eb0,980250.9855192354,USD/yr
+Capacity charges without project CP0,64294.636999999995,USD/yr
+OPEX,499858.8368336073,USD/yr
+OPEX0,1044545.6225192354,USD/yr
+Cash flow CF,716133.422921721,USD/yr
+NPV,4353670.90762615,USD
+IRR escalated CF,18.191696570596783,%
+Asset LCOE (Wl),63.606774367710614,USD/MWh
+Grid payments G,53.937557191320984,USD/MWh
+Export revenue S,23.551435592337143,USD/MWh
+Supply LCOE LCOE_s (Wl),93.99289596669446,USD/MWh
+Grid-only LCOE 0 (Wl),143.48808088981616,USD/MWh
+V = LCOE0 - LCOE_s,49.4951849231217,USD/MWh
+NPV*crf/Wl (check = V),49.495184923121705,USD/MWh
+crf,0.0995890201914585,-
+crfe,0.08275970609929227,-

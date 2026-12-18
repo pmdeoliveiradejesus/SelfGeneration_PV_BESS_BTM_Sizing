@@ -1,0 +1,52 @@
+Variable,Value,Unit
+Conjunto,17years,-
+Fixed design from,base_publicado.csv,-
+Cyclic SOC,True,-
+LP algorithm,simplex,-
+Years,17,-
+Status,Optimal (LP relaxation is MILP-feasible),-
+LP relaxation NPV bound,4265551.693740161,USD
+MIP gap,0.0,-
+BESS capacity C,9328.716125139845,kWh
+BESS inverter,1739.0815331837211,kW
+PV capacity,6108.2288007269535,kWp
+PV inverter,3739.081533183721,kW
+Contracted capacity P1,461.32261606992455,kW
+Contracted capacity P2,1000.0,kW
+Contracted capacity P3,1000.0,kW
+Contracted capacity P4,1000.0,kW
+Contracted capacity P5,1000.0,kW
+Contracted capacity P6,1000.0,kW
+Load energy Wl,8760000.0,kWh/yr
+Energy bought Wb,2865693.5850686887,kWh/yr
+Energy sold Ws,2370149.4502777834,kWh/yr
+Energy bought in P1-P5,334445.82003516494,kWh/yr
+Max purchase in P1-P5,1000.0,kW
+BESS charged Wc,2890759.769809758,kWh/yr
+BESS discharged Wd,2677461.475652231,kWh/yr
+PV generated wpvmx,9394145.999919463,kWh/yr
+PV used wpv,8477754.159366623,kWh/yr
+PV clipping,916391.8405528404,kWh/yr
+Initial SOC,1091.952943189335,kWh
+Final SOC,1091.952943189335,kWh
+CAPEX I0,5230508.50202228,USD
+O&M of assets,131392.285147412,USD/yr
+Energy purchases Eb,275499.7975284345,USD/yr
+Energy sales Es,195471.76592803822,USD/yr
+Capacity charges CP,47234.1548689397,USD/yr
+Purchases without project Eb0,980250.9855192354,USD/yr
+Capacity charges without project CP0,64294.636999999995,USD/yr
+OPEX,454126.2375447862,USD/yr
+OPEX0,1044545.6225192354,USD/yr
+Cash flow CF,785891.1509024873,USD/yr
+NPV,4265551.69374016,USD
+IRR escalated CF,16.32985117180894,%
+Asset LCOE (Wl),77.51282261892725,USD/MWh
+Grid payments G,44.33360733042729,USD/MWh
+Export revenue S,26.85174104077111,USD/MWh
+Supply LCOE LCOE_s (Wl),94.99468890858341,USD/MWh
+Grid-only LCOE 0 (Wl),143.48808088981616,USD/MWh
+V = LCOE0 - LCOE_s,48.49339198123275,USD/MWh
+NPV*crf/Wl (check = V),48.49339198123274,USD/MWh
+crf,0.0995890201914585,-
+crfe,0.08275970609929227,-
