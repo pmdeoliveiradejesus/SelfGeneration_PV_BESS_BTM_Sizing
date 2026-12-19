@@ -1,0 +1,112 @@
+Variable,Value,Unit
+Tag,17years_excl1_deg_cvar0.8-0.5_gurobi,-
+Conjunto,17years,-
+Years,17,-
+First year,2007,-
+Solver,gurobi,-
+Status,Optimal,-
+Solve time,206.50206089019775,s
+MIP gap,4.7250543558422965e-15,-
+Best bound,2956545.5902024126,USD
+Nodes,1.0,-
+Columns,1340922,-
+Rows,1787683,-
+Binaries,297841,-
+Norm constraints,612,-
+Cyclic SOC,True,-
+Excess-power term,l1,-
+Optimized contracting,True,-
+Fixed design from,,-
+Degradation,lin,-
+Replacement option,auto,-
+d_pv,0.005,1/yr
+d_b,0.015,1/yr
+N_cyc,6000.0,-
+EOL,0.7,-
+rho,1.0,-
+CAPEX_BESS unit,185.0,USD/kWh
+Discount rate i,0.077,-
+f_pv,0.960595588652485,-
+f_bess (no replacement),0.8817867659574554,-
+f_bess (replacement),0.938598890589229,-
+Chronological,False,-
+BESS capacity C,2826.9216471038735,kWh
+BESS inverter,719.836563590295,kW
+PV capacity,4143.0366231924645,kWp
+PV inverter,2719.836563590295,kW
+Battery replaced (z),0.0,-
+Replaced capacity,0.0,kWh
+Contracted capacity P1,757.7814932754178,kW
+Contracted capacity P2,960.2370128604972,kW
+Contracted capacity P3,960.2370128604972,kW
+Contracted capacity P4,960.2370128604972,kW
+Contracted capacity P5,960.2370128604972,kW
+Contracted capacity P6,1000.0,kW
+Load energy Wl,8760000.0,kWh/yr
+Energy bought Wb,4885868.727320322,kWh/yr
+Energy sold Ws,1932532.1680563819,kWh/yr
+Energy bought in P1-P5,1331881.2932329196,kWh/yr
+Max purchase in P1-P5,1000.0,kW
+Excess energy above contract,619.8116534902509,kWh/yr
+Hours with excess,14.0,h/yr
+Max excess,242.2185067245822,kW
+Excess-power charges,491.7891933637691,USD/yr
+BESS charged Wc,793088.990771043,kWh/yr
+BESS discharged Wd,734569.9361566731,kWh/yr
+Equivalent cycles per year,300.0000000000105,-
+PV generated wpvmx,6120703.887779492,kWh/yr
+PV used wpv,5865182.495350421,kWh/yr
+PV clipping+curtailment,255521.39242907055,kWh/yr
+Initial SOC,141.34608235519363,kWh
+Final SOC,141.34608235519363,kWh
+CAPEX I0,2754699.6295410735,USD
+Battery replacement net PV,0.0,USD
+O&M of assets,68466.79550781866,USD/yr
+Energy purchases Eb,515416.2998185559,USD/yr
+Energy sales Es,149698.66091170316,USD/yr
+Capacity charges CP,55366.17899746382,USD/yr
+Spot value of purchases Xb,368159.2639110334,USD/yr
+Spot value of load X0,682519.686277,USD/yr
+Purchases without project Eb0,980250.9855192354,USD/yr
+Capacity charges without project CP0,64294.636999999995,USD/yr
+OPEX,639741.0635172022,USD/yr
+OPEX0,1044545.6225192354,USD/yr
+Savings OPEX0-OPEX,404804.5590020332,USD/yr
+Cash flow CF,554503.2199137365,USD/yr
+NPV,3945459.7360379,USD
+IRR,nan,%
+Discounted payback,nan,yr
+Asset LCOE (Wl),40.72231291981937,USD/MWh
+Grid payments G,78.4753165502749,USD/MWh
+Export revenue S,20.563940054806054,USD/MWh
+Supply LCOE LCOE_s (Wl),98.63368941528822,USD/MWh
+Grid-only LCOE 0 (Wl),143.48808088981616,USD/MWh
+V = LCOE0 - LCOE_s,44.854391474527944,USD/MWh
+NPV*crf/Wl (check = V),44.854391474527965,USD/MWh
+crf,0.0995890201914585,-
+crfe,0.08275970609929227,-
+Capacity tariff scale,1.0,-
+Spot level scale,1.0,-
+Spot daily-spread scale,1.0,-
+Risk objective,cvar:0.8:0.5,-
+NPV if year 2007 repeated,3101014.122648822,USD
+NPV if year 2008 repeated,5063125.971164834,USD
+NPV if year 2009 repeated,2349129.0197764924,USD
+NPV if year 2010 repeated,2296196.7686145008,USD
+NPV if year 2011 repeated,3696524.713345982,USD
+NPV if year 2012 repeated,3401130.080839184,USD
+NPV if year 2013 repeated,2898243.236631618,USD
+NPV if year 2014 repeated,2794969.203470246,USD
+NPV if year 2015 repeated,3736992.9233593745,USD
+NPV if year 2016 repeated,2147345.2076199446,USD
+NPV if year 2017 repeated,3675603.3084673947,USD
+NPV if year 2018 repeated,3702324.7140651643,USD
+NPV if year 2019 repeated,3120664.545458244,USD
+NPV if year 2020 repeated,1337451.5158275366,USD
+NPV if year 2021 repeated,7843988.171936218,USD
+NPV if year 2022 repeated,11068427.930162907,USD
+NPV if year 2023 repeated,4686193.133628802,USD
+Mean of NPV_y (check = NPV),3936430.8568833685,USD
+Worst NPV_y,1337451.5158275366,USD
+CVaR0.8 of NPV_y (mean of worst 3),1926997.8306873273,USD
+CVaR0.9 of NPV_y (mean of worst 2),1742398.3617237406,USD
