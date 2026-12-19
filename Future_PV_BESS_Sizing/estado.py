@@ -4,7 +4,7 @@ Shows the cases already finished, the Gurobi log being written now, how long ago
 If the last change is more than ~10 minutes old and the last lines do not move between two calls, the run is stuck."""
 import glob, json, os, time
 
-for f in ('ronda2_hechos.json',):
+for f in ('ronda3_hechos.json',):
     if os.path.exists(f):
         d = json.load(open(f))
         print(f'{f}: {len(d)} cases finished')
@@ -19,7 +19,7 @@ if logs:
     print('\n'.join(lines[-8:]))
     if age > 600:
         print('\n*** no change for more than 10 min: check that the console is not paused (press Enter once in it) ***')
-for f in ('ronda2_log.txt',):
+for f in ('ronda3_log.txt',):
     if os.path.exists(f):
         print(f'\n{f} (last lines):')
         print('\n'.join(open(f, encoding='utf-8', errors='ignore').read().splitlines()[-4:]))

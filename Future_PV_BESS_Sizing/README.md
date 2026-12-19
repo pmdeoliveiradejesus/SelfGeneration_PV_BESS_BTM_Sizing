@@ -25,6 +25,7 @@ python correr_revision.py    # evening-bias corrections, 2024 benchmark, ablatio
 python correr_tyndp.py       # TYNDP scenario: optimum, cross-regret, ablation, battery-cost sweep (11 cases)
 python correr_ronda2.py      # TYNDP checks (scarcity cap, PV 2009, steps), missing regret cells, export tax,
                              # evening-corrected forecast in the ablation and regret matrix (15 cases)
+python correr_ronda3.py      # evening-corrected design in historical and 2024 prices; discount rate 6 % and 9 % (6 cases)
 python estado.py             # progress of a running batch (in another console)
 ```
 Each script builds its input sets with `construir_futuro.py` (options `--tmy`, `--pico`, `--perfil`, `--precios`, `--tyndp`, `--escalon`, `--tope`, `--pv09`) and skips cases already solved. Main options of `pvbess_multianual.py` added for this paper: `--cronologico`, `--cbess=`, `--fijar=` / `--fijar-equipos=` (evaluate a fixed design), `--sin-pv` / `--sin-bess` (ablation), `--tasa-export=` / `--peaje-gen=` (export tax and generation toll), `--tag=` (always use it when a parameter is not in the file name). Battery CAPEX 125 US$/kWh (Ember, 2025); battery fade 1.5 %/yr, PV 0.5 %/yr; n = 20 years; all cases solved to optimality with Gurobi 13 (4-10 min each, up to 35 min for a few degenerate cases).
@@ -39,7 +40,7 @@ Each script builds its input sets with `construir_futuro.py` (options `--tmy`, `
 | Historical design (PV 5960 kWp, BESS 10953 kWh) | **4.62** | 2.81 | 1.10 | 0.42 | -0.61 |
 | 2024 design (5864 / 11940) | 4.59 | **2.84** | 1.23 | 0.51 | -0.58 |
 | Reference design (3883 / 11636) | 3.04 | 2.18 | **1.74** | 1.06 | -0.10 |
-| Evening-corrected design (3554 / 9887) | - | - | 1.71 | **1.08** | 0.01 |
+| Evening-corrected design (3554 / 9887) | 2.98 | 2.14 | 1.71 | **1.08** | 0.01 |
 | TYNDP design (2298 / 2984) | 2.67 | 1.74 | 0.86 | 0.65 | **0.30** |
 
 Designs sized with the past (17 years or 2024) are nearly identical and lose money if the evening spread narrows (TYNDP); the evening-corrected design keeps a positive NPV in the three futures and has the smallest maximum regret over them. Without the battery the project loses 92 % of its value with the reference forecast, 87 % with the corrected one, 28 % with TYNDP and 20 % with historical prices.
