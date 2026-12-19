@@ -1,7 +1,8 @@
 """Runs every case of the paper on behind-the-meter solar and storage with forecast Spanish prices.
 Project life n = 20 years: investment in 2027, operation 2028-2047 (forecast of Naval et al. to 2050).
 Battery CAPEX 125 US$/kWh (Ember, 2025); battery fade 1.5 %/yr (71.5 % after 20 years, above end of life 70 %).
-Usage: python correr_futuro.py      (Gurobi; 8 cases of 2-7 min on a laptop). Solved cases are skipped."""
+Usage: python correr_futuro.py      (Gurobi; 10 cases of 2-7 min on a laptop). Solved cases are skipped.
+Cases 9-10 repeat the optima with degradation with a battery CAPEX 20 % higher (150 US$/kWh)."""
 import csv, os, subprocess, sys
 
 XLSX = 'DATOS Y RESULTADOS modelo articulo publicado.xlsx'
@@ -49,4 +50,11 @@ run('FH  forecast design in history, all fixed', H + DEG + [f'--fijar={FD}'],
     'results_summary_17years_excl1_deg_fx-futuro_tmy_excl1_deg_crono_gurobi_cbess125_gurobi.csv')
 run('FHe forecast design in history, equipment fixed', H + DEG + [f'--fijar-equipos={FD}'],
     'results_summary_17years_excl1_deg_eq-futuro_tmy_excl1_deg_crono_gurobi_cbess125_gurobi.csv')
+F150 = [a if a != '--cbess=125' else '--cbess=150' for a in F] + ['--tag=cbess150']
+H150 = [a if a != '--tag=cbess125' else '--tag=cbess150' for a in H]
+H150 = [a if a != '--cbess=125' else '--cbess=150' for a in H150]
+run('Fd150 forecast, degradation, battery 150 US$/kWh', F150 + DEG,
+    'results_summary_futuro_tmy_excl1_deg_crono_cbess150_gurobi.csv')
+run('Hd150 historical, degradation, battery 150 US$/kWh', H150 + DEG,
+    'results_summary_17years_excl1_deg_cbess150_gurobi.csv')
 print('done')

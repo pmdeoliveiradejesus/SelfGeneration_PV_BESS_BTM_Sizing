@@ -20,7 +20,18 @@ A 1 MW data center in Madrid sizes a PV array, a battery and the contracted powe
 pip install numpy pandas scipy numpy-financial openpyxl gurobipy   # or highspy (--solver=highs)
 python correr_futuro.py
 ```
-`construir_futuro.py` builds the input set `futuro_tmy`. `correr_futuro.py` runs the 8 cases of the paper: forecast and historical optima with and without degradation, and the cross-regret cases (`--fijar`, `--fijar-equipos`). Battery CAPEX is 125 US$/kWh (Ember, 2025); battery fade 1.5 %/yr, PV 0.5 %/yr, project life n = 20 years. Cases already solved are skipped.
+`construir_futuro.py` builds the input set `futuro_tmy`. `correr_futuro.py` runs the 10 cases of the paper: forecast and historical optima with and without degradation, the cross-regret cases (`--fijar`, `--fijar-equipos`) and the sensitivity to a battery CAPEX 20 % higher (150 US$/kWh, tag `cbess150`). Battery CAPEX is 125 US$/kWh (Ember, 2025); battery fade 1.5 %/yr, PV 0.5 %/yr, project life n = 20 years. Cases already solved are skipped.
+
+`analizar_despacho.py` computes the battery charge sources (PV or grid), the mean prices of grid charging and of discharge, and the share of discharge exported, from the hourly solution files (`solution_*.csv.gz`, written when `pvbess_multianual.py` runs without `--sin-horario`; not included because of their size).
 
 ## Results
 `results_summary_*.csv` contain every case of the paper, with design, contracts, cash flows, NPV, IRR, payback, LCOE, LCOE_s, LCOE_0 and V.
+
+| Case (with degradation) | PV kWp | BESS kWh | NPV M US$ | IRR % |
+|---|---|---|---|---|
+| Historical prices 2007-2023, battery 125 US$/kWh | 5960 | 10953 | 4.62 | 18.1 (ex post) |
+| Forecast prices 2028-2047, battery 125 US$/kWh | 3883 | 11636 | 1.74 | 12.9 |
+| Historical prices, battery 150 US$/kWh | 5467 | 8249 | 4.33 | - |
+| Forecast prices, battery 150 US$/kWh | 3636 | 10225 | 1.41 | 12.0 |
+
+The forecast plant has a third less PV; a design sized with past prices loses 39 % of its NPV under forecast prices; and with forecast prices the NPV is about three times more sensitive to battery cost (-19 % vs -6 % for +20 % CAPEX).
