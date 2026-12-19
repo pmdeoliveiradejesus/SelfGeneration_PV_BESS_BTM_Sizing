@@ -5,7 +5,7 @@ Years,20,-
 First year,2028,-
 Solver,gurobi,-
 Status,Optimal,-
-Solve time,272.9345648288727,s
+Solve time,292.7598738670349,s
 MIP gap,1.0715326477072791e-15,-
 Best bound,1738299.9512113752,USD
 Nodes,1.0,-

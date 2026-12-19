@@ -1,11 +1,11 @@
 Variable,Value,Unit
-Tag,17years_excl1_deg_gurobi,-
+Tag,17years_excl1_deg_cbess125_gurobi,-
 Conjunto,17years,-
 Years,17,-
 First year,2007,-
 Solver,gurobi,-
 Status,Optimal,-
-Solve time,157.89458060264587,s
+Solve time,144.46014380455017,s
 MIP gap,4.0416101449794127e-16,-
 Best bound,4608671.005897937,USD
 Nodes,1.0,-

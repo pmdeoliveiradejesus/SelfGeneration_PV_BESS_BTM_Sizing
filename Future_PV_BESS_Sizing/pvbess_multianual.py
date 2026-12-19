@@ -64,6 +64,8 @@ SIN_CONTR = flag('sin-contratacion')
 FIJAR = opt('fijar') or opt('fijar-equipos')
 SOLO_EQUIPOS = opt('fijar-equipos') is not None
 CAP_PV, CAP_BESS = opt('cap-pv', None, float), opt('cap-bess', None, float)
+SIN_PV, SIN_BESS = flag('sin-pv'), flag('sin-bess')     # ablation: no PV array / no battery
+TAX_X, TOLL_X = opt('tasa-export', 0.0, float), opt('peaje-gen', 0.0, float)   # export tax (fraction), generation toll (EUR/MWh)
 HORARIO = not flag('sin-horario')
 EXTRA = opt('tag', '')
 CRONO = flag('cronologico')     # project year k = data year k (needs n = 20 years of data)
@@ -198,7 +200,8 @@ if EXC:
 ncol = nxt
 
 cost = np.zeros(ncol)
-cost[col('Ps')] = er * lam * WH
+lamX = lam * (1 - TAX_X) - TOLL_X / 1000.0                 # export value net of tax and generation toll
+cost[col('Ps')] = er * lamX * WH
 cost[col('Pb')] = -er * (lam + psi) * WH
 for p in range(1, 7):
     cost[iPbmax[p]] = -kappa[p] / crfe
@@ -212,12 +215,18 @@ if EXC:                                                       # quarter-hours = 
 load = Plinst * plu
 Eb0 = er * np.sum((lam + psi) * load) / Y
 CP0 = kappa[1:].sum() * PmaxF
-offset = er * np.sum((lam + psi) * load * WH) + CP0 / crfe - Sc * CAPEX_inverter * (Plinst + PmaxF) - BoP
+offset = er * np.sum((lam + psi) * load * WH) + CP0 / crfe - (0 if SIN_PV else Sc * CAPEX_inverter * (Plinst + PmaxF)) - BoP
+if SIN_PV:
+    cost[iPinv] = -Sc * CAPEX_inverter                          # no PV inverter without PV
 
 lb = np.zeros(ncol); ub = np.full(ncol, np.inf)
 ub[col('w1')] = 1; ub[col('w3')] = 1
 ub[iPinv] = M_bess; ub[iC] = C_MAX
 lb[iPbmax[6]] = ub[iPbmax[6]] = PmaxF
+if SIN_PV:
+    ub[iPpv] = 0
+if SIN_BESS:
+    ub[iC] = 0; ub[iPinv] = 0
 ub[iZ] = 1 if USE_REPL else 0
 if REPL == 'yes' and USE_REPL:
     lb[iZ] = 1
@@ -300,7 +309,7 @@ integer = np.zeros(ncol, bool)
 integer[B['w1']:B['w1'] + N] = True; integer[B['w3']:B['w3'] + N] = True; integer[iZ] = USE_REPL
 
 tag = (CONJUNTO + ('_nc' if not CICLICO else '') + (('_excl1' if EXC_MODE == 'l1' else '_exc') if EXC else '') + ('_deg' if DEG == 'lin' else '') + ('_crono' if CRONO else '')
-       + ('' if REPL == 'auto' or DEG == 'none' else f'_repl{REPL}') + ('_sc' if SIN_CONTR else '')
+       + ('' if REPL == 'auto' or DEG == 'none' else f'_repl{REPL}') + ('_sc' if SIN_CONTR else '') + (f'_tx{TAX_X:g}-{TOLL_X:g}' if TAX_X or TOLL_X else '') + ('_sinpv' if SIN_PV else '') + ('_sinbess' if SIN_BESS else '')
        + (f"_{'eq' if SOLO_EQUIPOS else 'fx'}-{FIJO_DE}" if FIJAR else '')
        + (f'_cap{f_pv:.3f}-{f_b0:.3f}' if EXPOST else '') + (f'_n{n}' if n != 20 else '') + (f'_{EXTRA}' if EXTRA else '') + f'_{SOLVER}')
 
@@ -414,11 +423,11 @@ print(f'{SOLVER}: {status}, {T_SOLVE:,.1f} s, gap {gap:.2e}, nodes {nodes}')
 v = lambda b: x[col(b)]
 Ppvinst, C, Pinv, SOC0, Crep, z = x[iPpv], x[iC], x[iPinv], x[iSOC0], x[iCrep], x[iZ]
 Pbmax = {p: x[iPbmax[p]] for p in range(1, 7)}
-PinvPV = Plinst + PmaxF + Pinv
+PinvPV = 0.0 if SIN_PV else Plinst + PmaxF + Pinv
 Pb, Ps, Pc, Pd, Ppv, SOC = v('Pb'), v('Ps'), v('Pc'), v('Pd'), v('Ppv'), v('SOC')
 Xs = v('X') if EXC else np.zeros(N)
 Ppvmx = f_pv * Ppvinst * ppvu
-Es = er * np.sum(lam * Ps) / Y
+Es = er * np.sum(lamX * Ps) / Y
 Eb = er * np.sum((lam + psi) * Pb) / Y
 CP = float(sum(kappa[p] * Pbmax[p] for p in range(1, 7)))
 EXC_COST = (sum(2 * TEP[p] * np.linalg.norm(Xs[hrs]) for p, hrs in groups) / Y) if EXC else 0.0   # exact norm
@@ -431,7 +440,7 @@ Irep = c_repl * Crep
 NPV = CF / crfe - Io - Irep
 if CRONO:                                  # year-by-year flows; 'effective' annual values levelize them with a_k
     yb = lambda v_: np.bincount(yidx, weights=v_, minlength=Y)
-    Es_k = er * yb(lam * Ps); Eb_k = er * yb((lam + psi) * Pb); Eb0_k = er * yb((lam + psi) * load)
+    Es_k = er * yb(lamX * Ps); Eb_k = er * yb((lam + psi) * Pb); Eb0_k = er * yb((lam + psi) * load)
     EXC_k = np.zeros(Y)
     if EXC:
         for p, hrs in groups:
@@ -507,7 +516,7 @@ with open(f'results_by_year_{tag}.csv', 'w', newline='', encoding='utf-8') as f:
                 "Excess charges USD", "Mean spot EUR2024/MWh", "Eb USD", "Es USD", "Cash flow USD", "LCOE_s USD/MWh", "LCOE0 USD/MWh"])
     for k in range(Y):
         s = slice(k * 8760, min(N, (k + 1) * 8760))
-        eb = er * np.sum((lam[s] + psi[s]) * Pb[s]); es = er * np.sum(lam[s] * Ps[s])
+        eb = er * np.sum((lam[s] + psi[s]) * Pb[s]); es = er * np.sum(lamX[s] * Ps[s])
         eb0 = er * np.sum((lam[s] + psi[s]) * load[s])
         ex = sum(2 * TEP[p] * np.linalg.norm(Xs[hrs]) for p, hrs in groups if hrs[0] // 8760 == k) if EXC else 0.0
         cf = es + eb0 + CP0 - (CP + eb + ex + OaM)

@@ -1,0 +1,85 @@
+Variable,Value,Unit
+Tag,futuro_tmy_pico_excl1_deg_crono_eq-futuro_tmy_excl1_deg_crono_gurobi_gurobi,-
+Conjunto,futuro_tmy_pico,-
+Years,20,-
+First year,2028,-
+Solver,gurobi,-
+Status,Optimal,-
+Solve time,242.15978264808655,s
+MIP gap,0.0,-
+Best bound,1056862.9680424565,USD
+Nodes,1.0,-
+Columns,1577532,-
+Rows,2103134,-
+Binaries,350401,-
+Norm constraints,720,-
+Cyclic SOC,True,-
+Excess-power term,l1,-
+Optimized contracting,True,-
+Fixed design from,results_summary_futuro_tmy_excl1_deg_crono_gurobi.csv,-
+Degradation,lin,-
+Replacement option,auto,-
+d_pv,0.005,1/yr
+d_b,0.015,1/yr
+N_cyc,6000.0,-
+EOL,0.7,-
+rho,1.0,-
+CAPEX_BESS unit,125.0,USD/kWh
+Discount rate i,0.077,-
+f_pv,0.9525,-
+f_bess (no replacement),0.8575,-
+f_bess (replacement),0.9325,-
+Chronological,True,-
+BESS capacity C,11636.374914347021,kWh
+BESS inverter,2000.0,kW
+PV capacity,3883.2595730626294,kWp
+PV inverter,4000.0,kW
+Battery replaced (z),-0.0,-
+Replaced capacity,0.0,kWh
+Contracted capacity P1,474.43618273127504,kW
+Contracted capacity P2,1000.0,kW
+Contracted capacity P3,1000.0,kW
+Contracted capacity P4,1000.0,kW
+Contracted capacity P5,1000.0,kW
+Contracted capacity P6,1000.0,kW
+Load energy Wl,8760000.0,kWh/yr
+Energy bought Wb,4306684.767258901,kWh/yr
+Energy sold Ws,929538.4009636038,kWh/yr
+Energy bought in P1-P5,1180420.2251831861,kWh/yr
+Max purchase in P1-P5,1000.0,kW
+Excess energy above contract,55.875960818421106,kWh/yr
+Hours with excess,0.35,h/yr
+Max excess,359.7627407984053,kW
+Excess-power charges,210.82339029102405,USD/yr
+BESS charged Wc,3048127.9560672333,kWh/yr
+BESS discharged Wd,2823218.055150147,kWh/yr
+Equivalent cycles per year,280.10998714635355,-
+PV generated wpvmx,5704299.634226065,kWh/yr
+PV used wpv,5607763.534621788,kWh/yr
+PV clipping+curtailment,96536.09960427694,kWh/yr
+Initial SOC,1835.412038012377,kWh
+Final SOC,1835.4120380123777,kWh
+CAPEX I0,3899101.894370013,USD
+Battery replacement net PV,0.0,USD
+O&M of assets,117195.3566579303,USD/yr
+Energy purchases Eb,241962.85199618232,USD/yr
+Energy sales Es,114428.85274666485,USD/yr
+Capacity charges CP,47649.47538614463,USD/yr
+Purchases without project Eb0,638492.714901502,USD/yr
+Capacity charges without project CP0,64294.636999999995,USD/yr
+OPEX,407018.50743054826,USD/yr
+OPEX0,702787.351901502,USD/yr
+Savings OPEX0-OPEX,295768.84447095374,USD/yr
+Cash flow CF,410197.69721761864,USD/yr
+NPV,1057388.6074869828,USD
+IRR,10.976559332248947,%
+Discounted payback,13.160901618391513,yr
+Asset LCOE (Wl),60.426364244108,USD/MWh
+Grid payments G,39.8126867848101,USD/MWh
+Export revenue S,15.718965380796424,USD/MWh
+Supply LCOE LCOE_s (Wl),84.52008564812168,USD/MWh
+Grid-only LCOE 0 (Wl),96.54112393365128,USD/MWh
+V = LCOE0 - LCOE_s,12.021038285529599,USD/MWh
+NPV*crf/Wl (check = V),12.021038285529603,USD/MWh
+crf,0.0995890201914585,-
+crfe,0.08275970609929227,-
