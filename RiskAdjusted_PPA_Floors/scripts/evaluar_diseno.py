@@ -10,7 +10,8 @@ project age k with the capacities of that age:
   PV: c_k = 1 - d_pv (k-1)      BESS: c_k = 1 - d_b * age_k (age restarts at mid-life if replaced)
 Ages not solved are interpolated later (--pasos=k solves every k-th age, plus the last one).
 
-Usage:  python evaluar_diseno.py <results_summary_*.csv> [--pasos=3] [--solver=gurobi] [--anios=2007-2023]
+Usage:  python evaluar_diseno.py <results_summary_*.csv> [--pasos=3] [--solver=gurobi] [--anios=2007-2023] [--sin-ciclos]
+        With a degradation design, the cycle-life cap N_cyc/20 per year is enforced and the output is eval_<tag>_cy.csv.
 Output: eval_<tag>.csv, one row per (year, age) with the annual flows in constant 2024 US$:
         CF, Eb, Es, CP, excess charges, Eb0, CP0, O&M, Xb (spot value of purchases), X0 (spot value
         of the load), Wb, Ws. The run is resumable: rows already in eval_<tag>.csv are skipped.
@@ -23,6 +24,14 @@ SOLVER, PASOS = arg('solver', 'gurobi'), int(arg('pasos', 3))
 y0, y1 = map(int, arg('anios', '2007-2023').split('-'))
 d = {r['Variable']: r['Value'] for r in csv.DictReader(open(SUMM, encoding='utf-8'))}
 EXCF = {'exact': ['--excesos'], 'True': ['--excesos'], 'l1': ['--excesos=l1']}.get(d.get('Excess-power term', ''), [])
+# cycle-life cap of the design (N_cyc over the 20-year life), enforced year by year in the evaluation
+CYC = float(d['N_cyc']) / 20 if d.get('Degradation') == 'lin' and '--sin-ciclos' not in sys.argv else None
+if CYC:
+    EXCF = EXCF + [f'--ciclos-anuales={CYC:g}']
+import re as _re
+_m = _re.search(r'_tx([0-9.]+)-([0-9.]+)', d['Tag'])     # export tax and generation toll of the design
+if _m:
+    EXCF = EXCF + [f'--tasa-export={_m.group(1)}', f'--peaje-gen={_m.group(2)}']
 tag0 = d['Tag']
 f = lambda k: float(d[k])
 d_pv, d_b = f('d_pv'), f('d_b')
@@ -37,7 +46,7 @@ def caps(k):
     return 1 - d_pv * (k - 1), 1 - d_b * age
 
 
-OUT = f'eval_{tag0}.csv'
+OUT = f'eval_{tag0}' + ('_cy' if CYC else '') + '.csv'
 COLS = ['year', 'k', 'c_pv', 'c_bess', 'CF', 'Eb', 'Es', 'CP', 'EXC', 'Eb0', 'CP0', 'OaM', 'Xb', 'X0', 'Wb', 'Ws', 'status']
 KEYS = {'CF': 'Cash flow CF', 'Eb': 'Energy purchases Eb', 'Es': 'Energy sales Es', 'CP': 'Capacity charges CP',
         'EXC': 'Excess-power charges', 'Eb0': 'Purchases without project Eb0', 'CP0': 'Capacity charges without project CP0',

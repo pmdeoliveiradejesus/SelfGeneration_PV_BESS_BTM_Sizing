@@ -11,10 +11,17 @@ def paths(Y, B, L, rng):
     if L == 1: return rng.integers(0, Y, size=(B, n))
     nb = -(-n // L); st = rng.integers(0, Y, size=(B, nb)); idx = (st[:, :, None] + np.arange(L)[None, None, :]) % Y
     return idx.reshape(B, -1)[:, :n]
-def sims(tag, L=3, B=40000, seed=5, tyndp=None, p=0.0):
+def sims(tag, L=3, B=40000, seed=5, tyndp=None, p=0.0, i_rate=None, excl=()):
     s = summ(f'results_summary_{tag}.csv'); Io = g(s, 'CAPEX I0') + g(s, 'Battery replacement net PV')
-    years, M = bt.load_eval(tag); rng = np.random.default_rng(seed); idx = paths(len(years), B, L, rng); K = np.arange(n)
-    pv = lambda c: (M[c][idx, K] * bt.disc).sum(1); lev = lambda x: bt.crf * x / bt.Wl
+    years, M = bt.load_eval(tag)
+    if excl:
+        keep = [j for j, y in enumerate(years) if int(y) not in excl]; years = [years[j] for j in keep]; M = {c: M[c][keep] for c in M}
+    rng = np.random.default_rng(seed); idx = paths(len(years), B, L, rng); K = np.arange(n)
+    if i_rate is None:
+        disc, crf = bt.disc, bt.crf
+    else:
+        disc = (1 + 0.025) ** np.arange(n) / (1 + i_rate) ** np.arange(1, n + 1); crf = i_rate * (1 + i_rate) ** n / ((1 + i_rate) ** n - 1)
+    pv = lambda c: (M[c][idx, K] * disc).sum(1); lev = lambda x: crf * x / bt.Wl
     o = dict(NPV=(pv('CF') - Io) / 1e6, LCOE=lev(Io + pv('OaM')), G=lev(pv('Eb') + pv('CP') + pv('EXC')), S=lev(pv('Es')),
              L0=lev(pv('Eb0') + pv('CP0')), Xb=lev(pv('Xb')))
     if tyndp:
@@ -22,17 +29,22 @@ def sims(tag, L=3, B=40000, seed=5, tyndp=None, p=0.0):
         o['G'][m] = g(d, 'Grid payments G'); o['S'][m] = g(d, 'Export revenue S'); o['L0'][m] = g(d, 'Grid-only LCOE 0 (Wl)')
         o['NPV'][m] = g(d, 'NPV') / 1e6
     o['LCs'] = o['LCOE'] + o['G'] - o['S']; o['V'] = o['L0'] - o['LCs']
-    o['npvy'] = ((M['CF'] * bt.disc).sum(1) - Io) / 1e6; o['years'] = years; o['M'] = M; o['Io'] = Io
+    o['npvy'] = ((M['CF'] * disc).sum(1) - Io) / 1e6; o['years'] = years; o['M'] = M; o['Io'] = Io
     return o
 def rho(x, lam, a=0.95):
     t = np.quantile(x, a); return x.mean() + lam * (x[x >= t].mean() - x.mean())
 def cvar_low(x, a=5):
     t = np.percentile(x, a); return x[x <= t].mean()
 T = lambda tag: f'results_summary_futuro_tyndp_excl1_deg_crono_fx-{tag}_ee185_gurobi.csv'
-D = [('17years_excl1_deg_gurobi', 'Expected NPV'), ('17years_excl1_deg_cvar0.8-0.5_gurobi', 'CVaR, $\\beta=0.8$, $\\lambda=0.5$'),
-     ('17years_excl1_deg_cvar0.8-1_gurobi', 'CVaR, $\\beta=0.8$, $\\lambda=1$'), ('17years_excl1_deg_cvar0.9-1_gurobi', 'CVaR, $\\beta=0.9$, $\\lambda=1$'),
+D = [('17years_excl1_deg_gurobi', 'Expected NPV'),
+     ('17years_excl1_deg_cvar0.8-0.5_gurobi', 'Owner CVaR, $\\lambda=0.5$'),
+     ('17years_excl1_deg_cvar0.8-0.99_gurobi', 'Owner CVaR, $\\lambda=0.99$'),
+     ('17years_excl1_deg_cvar0.9-0.99_gurobi', 'Owner CVaR, $\\beta=0.9$, $\\lambda=0.99$'),
+     ('17years_excl1_deg_cvar0.8-0.5dev_gurobi', 'Developer CVaR, $\\lambda=0.5$'),
+     ('17years_excl1_deg_cvar0.8-0.99dev_gurobi', 'Developer CVaR, $\\lambda=0.99$'),
      ('17years_excl1_deg_regret_gurobi', 'Minimax regret'), ('publicado_excl1_deg_gurobi', 'Synthetic year'),
-     ('y2007_2015_excl1_deg_gurobi', 'Designed in 2015'), ('y2020_excl1_deg_gurobi', 'Optimum of 2020'), ('y2022_excl1_deg_gurobi', 'Optimum of 2022')]
+     ('y2007_2015_excl1_deg_gurobi', 'Designed in 2015'), ('y2020_excl1_deg_gurobi', 'Optimum of 2020'), ('y2022_excl1_deg_gurobi', 'Optimum of 2022'),
+     ('17years_excl1_deg_tx0.07-0_gurobi', 'Expected NPV, 7\\,\\% export tax')]
 R = {}
 # per-year optima
 R['years'] = []
@@ -45,7 +57,9 @@ for y in range(2007, 2024):
 R['sweep'] = []
 for t, lab in [('', 'Base'), ('cbess120_', 'Battery 120'), ('cbess150_', 'Battery 150'), ('cbess250_', 'Battery 250'),
                ('kp0.5_', 'Capacity tariffs x0.5'), ('kp1.5_', 'Capacity tariffs x1.5'), ('pl0.75_', 'Spot level x0.75'),
-               ('pl1.25_', 'Spot level x1.25'), ('pd0.5_', 'Daily spread x0.5'), ('pd1.5_', 'Daily spread x1.5')]:
+               ('pl1.25_', 'Spot level x1.25'), ('pd0.5_', 'Daily spread x0.5'), ('pd1.5_', 'Daily spread x1.5'),
+               ('pl0.75_cbess120_', 'Battery 120, spot x0.75'), ('pl1.25_cbess120_', 'Battery 120, spot x1.25'),
+               ('pl0.75_cbess250_', 'Battery 250, spot x0.75'), ('pl1.25_cbess250_', 'Battery 250, spot x1.25')]:
     d = summ(f'results_summary_17years_excl1_deg_{t}gurobi.csv')
     R['sweep'].append(dict(case=lab, NPV=g(d, 'NPV') / 1e6, PV=g(d, 'PV capacity'), C=g(d, 'BESS capacity C'), P1=g(d, 'Contracted capacity P1'),
                            LCOE=g(d, 'Asset LCOE (Wl)'), G=g(d, 'Grid payments G'), S=g(d, 'Export revenue S'), LCs=g(d, 'Supply LCOE LCOE_s (Wl)'), L0=g(d, 'Grid-only LCOE 0 (Wl)')))
@@ -97,7 +111,7 @@ for p in (0.0, 0.25):
         R['floorgrid'].append(dict(p=p, lam=float(lam), floorA=rho(o['LCs'], lam), floorB=rho(o['LCOE'] - o['S'], lam), floorC=rho(o['LCOE'], lam),
                                    ceilA=rho(o['L0'], lam), ceilB=rho(o['L0'], lam) - rho(o['G'], lam), ceilC=rho(o['L0'], lam) - rho(o['G'] - o['S'], lam)))
 # bootstrap NPV samples for the distribution figure
-o = {tag: sims(tag)['NPV'][:20000].tolist() for tag in ['17years_excl1_deg_gurobi', '17years_excl1_deg_cvar0.8-0.5_gurobi', 'publicado_excl1_deg_gurobi', '17years_excl1_deg_regret_gurobi']}
+o = {tag: sims(tag)['NPV'][:20000].tolist() for tag in ['17years_excl1_deg_gurobi', '17years_excl1_deg_cvar0.8-0.5_gurobi', '17years_excl1_deg_cvar0.8-0.5dev_gurobi', 'publicado_excl1_deg_gurobi', '17years_excl1_deg_regret_gurobi']}
 json.dump(o, open('npv_samples.json', 'w'))
 # central-design contract TYNDP margins with historical prices (alpha = 0.5)
 oc = sims('17years_excl1_deg_gurobi'); Gm, Sm, LCm, L0m = oc['G'].mean(), oc['S'].mean(), oc['LCOE'].mean(), oc['L0'].mean(); Vm = L0m - (LCm + Gm - Sm)
@@ -107,6 +121,60 @@ for k in 'ABC':
     pi = fl[k] + 0.5 * Vm
     dev = {'A': pi - (LCm + G2 - S2), 'B': pi - (LCm - S2), 'C': pi - LCm}[k]; pc = {'A': pi, 'B': pi + G2, 'C': pi + G2 - S2}[k]
     R['tyndp_contracts'].append(dict(k=k, price=pi, dev=dev, pros_saving=L02 - pc, dev_hist=0.5 * Vm, pros_hist=0.5 * Vm))
+# --- rolling out-of-sample: design with 2007..a, evaluate on a+1..2023 ---
+def per_npv(tag, yrs):
+    o = sims(tag, B=10)
+    return float(((o['M']['CF'][[o['years'].index(y) for y in yrs]].mean(0) * bt.disc).sum() - o['Io']) / 1e6)
+R['oos'] = []
+for a in (2011, 2013, 2015, 2017, 2019):
+    ev = list(range(a + 1, 2024)); evx = [y for y in ev if y not in (2021, 2022)]
+    tg = f'y2007_{a}_excl1_deg_gurobi'; d = summ(f'results_summary_{tg}.csv')
+    R['oos'].append(dict(split=a, C=g(d, 'BESS capacity C'), PV=g(d, 'PV capacity'), P1=g(d, 'Contracted capacity P1'),
+                         design_eval=per_npv(tg, ev), ref_eval=per_npv('17years_excl1_deg_gurobi', ev),
+                         design_evx=per_npv(tg, evx), ref_evx=per_npv('17years_excl1_deg_gurobi', evx), n_eval=len(ev)))
+# --- revision analyses ---
+def prices(o, ld, lh):
+    fl = {'A': rho(o['LCs'], ld), 'B': rho(o['LCOE'] - o['S'], ld), 'C': rho(o['LCOE'], ld)}
+    ce = {'A': rho(o['L0'], lh), 'B': rho(o['L0'], lh) - rho(o['G'], lh), 'C': rho(o['L0'], lh) - rho(o['G'] - o['S'], lh)}
+    return fl, ce
+# heterogeneous preferences (history only, central design)
+oc = sims('17years_excl1_deg_gurobi'); R['hetero'] = []
+for ld in (0, 0.25, 0.5, 0.75, 1.0):
+    for lh in (0, 0.25, 0.5, 0.75, 1.0):
+        fl, ce = prices(oc, ld, lh); V = {k: ce[k] - fl[k] for k in 'ABC'}
+        R['hetero'].append(dict(ld=ld, lh=lh, **{f'V{k}': V[k] for k in 'ABC'}, **{f'floor{k}': fl[k] for k in 'ABC'}, best=max(V, key=V.get)))
+# block length: premium on the full-supply floor
+R['blockprem'] = []
+for L in (1, 3, 5, 10):
+    o = sims('17years_excl1_deg_gurobi', L=L)
+    R['blockprem'].append(dict(L=L, floorA0=rho(o['LCs'], 0), floorA1=rho(o['LCs'], 1), premA=rho(o['LCs'], 1) - rho(o['LCs'], 0),
+                               premB=rho(o['LCOE'] - o['S'], 1) - rho(o['LCOE'] - o['S'], 0)))
+# discount rate: floors at a lower rate (risk in the price, not in the discount rate)
+R['disc'] = []
+for ir in (0.04, 0.077):
+    o = sims('17years_excl1_deg_gurobi', i_rate=ir)
+    for lam in (0, 0.5, 1):
+        fl, ce = prices(o, lam, lam); R['disc'].append(dict(i=ir, lam=lam, **{f'floor{k}': fl[k] for k in 'ABC'}, **{f'V{k}': ce[k] - fl[k] for k in 'ABC'}))
+# regime stress test: prices if TYNDP materializes (deterministic), and expected prices with probability p (risk neutral)
+R['stress'] = []
+for tag, lab in D:
+    try:
+        t = summ(T(tag))
+    except FileNotFoundError:
+        continue
+    o = sims(tag); LC = float(o['LCOE'].mean()); G2, S2, L02 = g(t, 'Grid payments G'), g(t, 'Export revenue S'), g(t, 'Grid-only LCOE 0 (Wl)')
+    rec = dict(tag=tag, label=lab, hist_floorA=float(o['LCs'].mean()), hist_floorB=float((o['LCOE'] - o['S']).mean()),
+               ty_floorA=LC + G2 - S2, ty_floorB=LC - S2, floorC=LC, ty_ceilA=L02, ty_ceilB=L02 - G2, ty_ceilC=L02 - G2 + S2,
+               hist_ceilA=float(o['L0'].mean()), ty_V=L02 - (LC + G2 - S2))
+    R['stress'].append(rec)
 json.dump(R, open('numeros.json', 'w'), indent=1)
 print(json.dumps({k: R[k] for k in ['tyndp_opt', 'hindsight1623', 'blocks', 'tyndp_contracts']}, indent=1))
 for r in R['designs']: print({k: (round(v, 2) if isinstance(v, float) else v) for k, v in r.items() if k not in ('tag',)})
+# confidence level of the pricing CVaR: premium on the full-supply floor (lambda = 1)
+R['alpha'] = [dict(a=a, prem=rho(oc['LCs'], 1.0, a) - oc['LCs'].mean()) for a in (0.90, 0.95, 0.99)]
+# without the crisis years 2021-2022 (15-year record)
+ox = sims('17years_excl1_deg_gurobi', excl=(2021, 2022))
+R['nocrisis'] = dict(NPVmean=ox['NPV'].mean(), NPVsd=ox['NPV'].std(), LCs=ox['LCs'].mean(), L0=ox['L0'].mean(),
+                     floorA1=rho(ox['LCs'], 1.0), prem1=rho(ox['LCs'], 1.0) - ox['LCs'].mean(), V=ox['V'].mean(),
+                     **{f'V{k}1': v for k, v in ((k, prices(ox, 1.0, 1.0)[1][k] - prices(ox, 1.0, 1.0)[0][k]) for k in 'ABC')})
+json.dump(R, open('numeros.json', 'w'), indent=1, default=float)

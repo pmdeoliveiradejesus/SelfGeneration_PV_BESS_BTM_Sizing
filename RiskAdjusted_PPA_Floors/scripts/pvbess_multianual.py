@@ -28,11 +28,13 @@ Options:
     --n=23                     project life in years (default 20); with --cronologico it must equal the data years
     --cronologico              project year k uses data year k, exact degradation per year
     --cap-pv=x --cap-bess=y    ex-post mode: fixed capacity factors (no cycle cap, no replacement)
+    --ciclos-anuales=300       cap on equivalent cycles per year (used when evaluating fixed designs)
     --mbess=5                  BESS inverter bound = k x feeder limit (default 5; also the big-M)
     sensitivity: --db=0.015 --dpv=0.005 --ncyc=6000 --eol=0.70 --rho=1.0 --cbess=185 --i=0.077
     --sin-horario              do not write the hourly solution
     --tag=<suffix>             extra suffix for the output files
-    --riesgo=cvar:<beta>:<lam> max (1-lam) E[NPV] + lam CVaR_beta(NPV_y), scenario = data year (multi-year sets)
+    --riesgo=cvar:<beta>:<lam>[:dev] max (1-lam) E[NPV] + lam CVaR_beta(NPV_y), scenario = data year (multi-year sets);
+                               ':dev' = CVaR of the cost of supply only (developer of a full-supply PPA)
     --riesgo=regret            min max_y (NPVopt_y - NPV_y); NPVopt_y from --regret-ref (default y-year optima)
     --kpot=a                   scale capacity tariffs and excess-power term (divergence sweep)
     --precio-nivel=a --precio-dif=b   spot price lam' = a (daily mean + b (lam - daily mean))
@@ -308,6 +310,9 @@ if CICLICO:
     add([(B['SOC'] + N - 1, 1), (iSOC0, -1)], 0, inf, 1)
 if DEG == 'lin' and not EXPOST:   # lifetime battery-side discharge <= N_CYC * DoD * (C + Crep)
     add_row(np.append(col('Pd'), [iC, iCrep]), np.append(np.full(N, (1.0 if CRONO else n / Y) / eff_d), [-N_CYC * DoD, -N_CYC * DoD]), -inf, 0)
+CYC_Y = opt('ciclos-anuales', None, float)   # fixed-design evaluation: equivalent cycles per year <= CYC_Y
+if CYC_Y:
+    add_row(np.append(col('Pd'), iC), np.append(np.full(N, 1.0 / eff_d), -CYC_Y * DoD * Y), -inf, 0)
 if USE_REPL:                      # Crep = z * C (McCormick, exact with binary z)
     add_row([iCrep, iC], [1, -1], -inf, 0)
     add_row([iCrep, iZ], [1, -C_MAX], -inf, 0)
@@ -343,12 +348,16 @@ if RIESGO:
     integer_extra = extra
     lb[iEta] = -np.inf
     if RIESGO.startswith('cvar'):
-        _, beta, lamb = RIESGO.split(':'); beta, lamb = float(beta), float(lamb)
+        _parts = RIESGO.split(':'); beta, lamb = float(_parts[1]), float(_parts[2])
+        DEV = len(_parts) > 3 and _parts[3] == 'dev'
+        if DEV:   # developer of a full-supply PPA: risk on the cost of supply only, the grid-only cost of each year is replaced by its mean
+            _mo = np.mean([o for _, _, o in NPVY_ROWS])
+            NPVY_ROWS = [(ci, cv, _mo) for ci, cv, _ in NPVY_ROWS]
         cost[:iEta] *= (1 - lamb); offset *= (1 - lamb)
         cost[iEta] = lamb; cost[iU:iU + Y] = -lamb / ((1 - beta) * Y)
         for y, (ci, cv, off_y) in enumerate(NPVY_ROWS):          # u_y >= eta - NPV_y
             add_row(np.concatenate([ci, [iU + y, iEta]]), np.concatenate([cv, [1.0, -1.0]]), -off_y, inf)
-        RTAG = f'_cvar{beta:g}-{lamb:g}'
+        RTAG = f'_cvar{beta:g}-{lamb:g}' + ('dev' if DEV else '')
     elif RIESGO == 'check':                                    # rows only, objective unchanged (test)
         ub[iEta:iEta + extra] = 0; lb[iEta] = 0
         RTAG = '_chk'
@@ -379,7 +388,7 @@ integer[B['w1']:B['w1'] + N] = True; integer[B['w3']:B['w3'] + N] = True; intege
 tag = (CONJUNTO + ('_nc' if not CICLICO else '') + (('_excl1' if EXC_MODE == 'l1' else '_exc') if EXC else '') + ('_deg' if DEG == 'lin' else '') + ('_crono' if CRONO else '')
        + ('' if REPL == 'auto' or DEG == 'none' else f'_repl{REPL}') + ('_sc' if SIN_CONTR else '') + (f'_tx{TAX_X:g}-{TOLL_X:g}' if TAX_X or TOLL_X else '') + ('_sinpv' if SIN_PV else '') + ('_sinbess' if SIN_BESS else '')
        + (f"_{'eq' if SOLO_EQUIPOS else 'fx'}-{FIJO_DE}" if FIJAR else '')
-       + (f'_cap{f_pv:.3f}-{f_b0:.3f}' if EXPOST else '') + (f'_n{n}' if n != 20 else '') + (f'_mb{MB_MULT:g}' if MB_MULT != 5.0 else '') + (RTAG if RIESGO else '') + (f'_kp{KPOT:g}' if KPOT != 1.0 else '') + (f'_pl{PNIV:g}' if PNIV != 1.0 else '') + (f'_pd{PDIF:g}' if PDIF != 1.0 else '') + (f'_{EXTRA}' if EXTRA else '') + f'_{SOLVER}')
+       + (f'_cap{f_pv:.3f}-{f_b0:.3f}' if EXPOST else '') + (f'_n{n}' if n != 20 else '') + (f'_mb{MB_MULT:g}' if MB_MULT != 5.0 else '') + (f'_cy{CYC_Y:g}' if CYC_Y else '') + (RTAG if RIESGO else '') + (f'_kp{KPOT:g}' if KPOT != 1.0 else '') + (f'_pl{PNIV:g}' if PNIV != 1.0 else '') + (f'_pd{PDIF:g}' if PDIF != 1.0 else '') + (f'_{EXTRA}' if EXTRA else '') + f'_{SOLVER}')
 
 # ── Solve ──────────────────────────────────────────────────────────────────────
 t0 = time.time()

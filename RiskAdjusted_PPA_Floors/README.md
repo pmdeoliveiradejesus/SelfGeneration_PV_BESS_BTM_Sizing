@@ -33,17 +33,21 @@ The paper extends the risk-neutral floor price of a behind-the-meter contract (t
 |---|---|
 | `pvbess_multianual.py` | Sizing and dispatch MILP (Gurobi or HiGHS). New options, described below. Backward compatible with `../EnergyStorage_Optimization_multianual` |
 | `construir_factorial.py` | Builds the input sets, including `rango:A-B` (consecutive years, e.g. `y2007_2015`) |
-| `evaluar_diseno.py` | Fixes a design and its contracted capacities, and re-optimizes the dispatch for each historical year and project age (1, 4, ..., 19, 20). Writes `eval_<tag>.csv` and can be resumed |
-| `correr_ee.py`, `correr_ee2.py`, `correr_ee3.py` | Batches of all runs, resumable (below) |
+| `evaluar_diseno.py` | Fixes a design and its contracted capacities, and re-optimizes the dispatch for each historical year and project age (1, 4, ..., 19, 20). With linear degradation it enforces the average cycle limit (N_cyc/20 per year) and writes `eval_<tag>_cy.csv` (`--sin-ciclos` disables it). Passes the export tax and toll parsed from the tag. Can be resumed |
+| `correr_ee.py` ... `correr_ee5.py` | Batches of all runs, resumable (below) |
 | `bootstrap_contratos.py` | Discounting and levelization of the year-by-age flows |
-| `numeros.py` | Computes every number of the paper from `results/` (bootstrap, risk-adjusted floors and ceilings, out-of-sample, TYNDP) and writes `results/numeros.json` |
+| `numeros.py` | Computes every number of the paper from `results/` (bootstrap, risk-adjusted floors and ceilings, heterogeneous preferences, block length, α, discount rate, floors without 2021-2022, rolling out-of-sample, TYNDP stress test) and writes `results/numeros.json`. `bootstrap_contratos.py` reads `eval_<tag>_cy.csv` when present (set `EVAL_CY=0` to use the files without the cycle limit) |
+| `tablas.py <dir>` | Writes the LaTeX rows of every table of the paper from `numeros.json` |
 | `figuras.py` | Draws `figures/*.pdf` from `numeros.json` |
 
 New options of `pvbess_multianual.py`:
 
 | Option | Effect |
 |---|---|
-| `--riesgo=cvar:<beta>:<lambda>` | Maximizes (1-λ)·E[NPV] + λ·CVaR_β(NPV_y), with each data year as a scenario |
+| `--riesgo=cvar:<beta>:<lambda>` | Maximizes (1-λ)·E[NPV] + λ·CVaR_β(NPV_y), with each data year as a scenario (owner's view: savings against the grid) |
+| `--riesgo=cvar:<beta>:<lambda>:dev` | Developer's view: the grid-only cost of every year is replaced by its mean, so the CVaR acts on the cost of supply |
+| `--ciclos-anuales=N` | Caps the equivalent cycles in each year (used by the evaluator) |
+| `--tasa-export=t`, `--peaje-gen=x` | Tax on export revenue (e.g. 0.07, IVPEE) and generation toll [EUR/MWh] |
 | `--riesgo=regret` | Minimizes the maximum regret against the single-year optima |
 | `--kpot=a` | Scales the capacity tariffs and the excess-power term |
 | `--precio-nivel=a`, `--precio-dif=b` | Scales the spot price level, and its deviation from the daily mean |
@@ -56,6 +60,8 @@ The runs launched by each batch:
 | `correr_ee.py` | TYNDP: optimal design, and the 17-year design fixed. Year-by-age evaluation of four designs |
 | `correr_ee2.py` | Divergence sweep (battery cost, capacity tariffs, spot level and spread). CVaR and minimax-regret designs, and their evaluation |
 | `correr_ee3.py` | Out-of-sample test: designs with 2007-2015 and 2016-2023, their evaluation, and the 2015 design under TYNDP |
+| `correr_ee4.py` | Rolling out-of-sample designs (2007-2011/13/17/19), CVaR with λ = 0.99 and β = 0.8/0.9, 7 % export tax, more designs under TYNDP, and all evaluations with the cycle limit |
+| `correr_ee5.py` | 2D grid battery cost × spot level, developer CVaR designs (λ = 0.5, 0.99), their TYNDP runs and evaluations |
 
 ## Reproduction
 
@@ -74,7 +80,7 @@ The runs launched by each batch:
      ```
      for y in 2007..2023: python pvbess_multianual.py y<y> --excesos=l1 --deg=lin --sin-horario
      ```
-   - Run `correr_ee.py`, `correr_ee2.py` and `correr_ee3.py` in that order.
+   - Run `correr_ee.py` to `correr_ee5.py` in that order.
    - Run the robustness checks:
      - `--ncyc=8000 --tag=ncyc8000` for the single-year optima;
      - `--mbess=10` for y2021 and y2022;
@@ -83,9 +89,10 @@ The runs launched by each batch:
 ## Notes
 
 - **File names.** Runs at 185 USD/kWh under TYNDP carry `--tag=ee185`, so that the Applied Energy runs at 125 USD/kWh in the same folder are not overwritten.
-- **CVaR with λ = 1.** The dispatch of the years outside the tail does not enter the objective, so the NPV reported by the optimization is a lower bound. The design is valid. The NPVs reported in the paper come from `evaluar_diseno.py`, which re-optimizes the dispatch with the design fixed.
+- **CVaR with λ = 1.** The dispatch of the years outside the tail does not enter the objective and the design is not unique. The paper uses λ = 0.99. The NPVs reported in the paper come from `evaluar_diseno.py`, which re-optimizes the dispatch with the design fixed.
 - **Perfect foresight.** Within each year the dispatch knows all hourly prices, so operating values are upper bounds.
-- **Validation.** The mean NPV of the bootstrap of the 17-year design (4.03 million USD) reproduces the NPV of the optimization (4.04 million USD).
+- **Validation.** The mean NPV of the bootstrap of the 17-year design with the cycle limit (4.02 million USD) is within 0.5 % of the NPV of the optimization (4.04 million USD).
+- **TYNDP.** A single deterministic path, used as a stress test; it is not mixed into the CVaR (with α = 0.95 any path with probability above 5 % would be the whole tail).
 
 ## Licence
 

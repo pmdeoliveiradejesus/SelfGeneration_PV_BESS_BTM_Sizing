@@ -1,0 +1,57 @@
+Variable,Value,Unit
+Conjunto,17years,-
+Fixed design from,,-
+Cyclic SOC,True,-
+Years,17,-
+Status,Optimal,-
+NPV bound (Gurobi best bound),3929130.606590491,USD
+MIP gap,3.2236105853864316e-14,-
+BESS capacity C,4958.206701573323,kWh
+BESS inverter,1000.0,kW
+PV capacity,4701.5583367208255,kWp
+PV inverter,3000.0,kW
+Contracted capacity P1,758.8202982109748,kW
+Contracted capacity P2,1000.0,kW
+Contracted capacity P3,1000.0,kW
+Contracted capacity P4,1000.0,kW
+Contracted capacity P5,1000.0,kW
+Contracted capacity P6,1000.0,kW
+Load energy Wl,8760000.0,kWh/yr
+Energy bought Wb,4330217.266173434,kWh/yr
+Energy sold Ws,2024940.682360672,kWh/yr
+Energy bought in P1-P5,966338.4673690397,kWh/yr
+Max purchase in P1-P5,1000.0,kW
+BESS charged Wc,1377641.4726729344,kWh/yr
+BESS discharged Wd,1275990.488336336,kWh/yr
+PV generated wpvmx,6945834.42229263,kWh/yr
+PV used wpv,6556374.400523835,kWh/yr
+PV clipping,389460.0217687953,kWh/yr
+Initial SOC,247.9103350786661,kWh
+Final SOC,247.9103350786661,kWh
+CAPEX I0,3520167.449326494,USD
+Battery replacement (PV),0.0,USD
+Degradation,base,-
+Replacement cost factor,0.0,-
+f_pv,0.960595588652485,-
+f_bess,0.8423823546099407,-
+Equivalent cycles per year,297.11507340832185,-
+O&M of assets,88022.89874829294,USD/yr
+Energy purchases Eb,440475.53007032495,USD/yr
+Energy sales Es,157110.74497048653,USD/yr
+Capacity charges CP,56656.22091739678,USD/yr
+Purchases without project Eb0,980250.9855192354,USD/yr
+Capacity charges without project CP0,64294.636999999995,USD/yr
+OPEX,585154.6497360147,USD/yr
+OPEX0,1044545.6225192354,USD/yr
+Cash flow CF,616501.7177537072,USD/yr
+NPV,3929130.606590349,USD
+IRR escalated CF,19.150592355530407,%
+Asset LCOE (Wl),52.11101808049319,USD/MWh
+Grid payments G,68.290440705292,USD/MWh
+Export revenue S,21.582129872521975,USD/MWh
+Supply LCOE LCOE_s (Wl),98.81932891326322,USD/MWh
+Grid-only LCOE 0 (Wl),143.48808088981616,USD/MWh
+V = LCOE0 - LCOE_s,44.66875197655294,USD/MWh
+NPV*crf/Wl (check = V),44.668751976552954,USD/MWh
+crf,0.0995890201914585,-
+crfe,0.08275970609929227,-

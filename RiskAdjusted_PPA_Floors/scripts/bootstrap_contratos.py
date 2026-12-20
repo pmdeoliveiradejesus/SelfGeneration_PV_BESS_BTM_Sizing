@@ -4,8 +4,11 @@ crf = i*(1+i)**n/((1+i)**n-1)
 disc = (1+e)**np.arange(n)/(1+i)**np.arange(1,n+1)          # weight of constant-2024 flow in project year k
 Wl = 8760.0  # MWh/yr
 def summ(f): return {r['Variable']:r['Value'] for r in csv.DictReader(open(f))}
+import os
+CY = os.environ.get('EVAL_CY', '1') != '0'      # use the evaluation with the cycle-life cap when available
 def load_eval(tag):
-    R = list(csv.DictReader(open(f'eval_{tag}.csv')))
+    f = f'eval_{tag}_cy.csv' if CY and os.path.exists(f'eval_{tag}_cy.csv') else f'eval_{tag}.csv'
+    R = list(csv.DictReader(open(f)))
     years = sorted({int(r['year']) for r in R}); ks = sorted({int(r['k']) for r in R})
     cols = ['CF','Eb','Es','CP','EXC','Eb0','CP0','OaM','Xb','X0','Wb','Ws']
     M = {c: np.zeros((len(years), n)) for c in cols}
