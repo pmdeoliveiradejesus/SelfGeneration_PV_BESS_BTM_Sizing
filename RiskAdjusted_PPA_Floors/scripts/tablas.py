@@ -84,13 +84,16 @@ for r in R['design_floors']:
     c = D[r['label']]['C'] / 1000
     rows.append(f"{r['label']} & {c:.1f} & {f1(r['floorA'])} & {f1(r['floorB'])} & {f1(r['floorC'])} & {f1(r['VA'])} & {f1(r['VB'])} \\\\")
 w('tab_designfloors.tex', '\n'.join(rows) + '\n')
-# recent-past hold-out: actual 2024 prices repeated over 2028-2047 (OMIE-24), and TYNDP-27/47 with the PV of 2009
+# recent-past hold-out (OMIE-24), SRM-27/47 and TYNDP-27/47 with the PV of 2009
 pc = lambda x: f'$-${abs(x):.0f}' if x < -0.5 else f'{x:.0f}'
-o24 = R['futuro_r2024_opt']; p9 = {r['label']: r for r in R['futuro_tyndp_pv09']}
+ng = lambda x: f'$-${abs(x):.2f}' if x < 0 else f'{x:.2f}'
+n1 = lambda x: f'$-${abs(x):.1f}' if x < 0 else f'{x:.1f}'
+o24 = R['futuro_r2024_opt']; p9 = {r['label']: r for r in R['futuro_tyndp_pv09']}; sr = {r['label']: r for r in R['futuro_tmy']}
 rows = []
 for r in R['futuro_r2024']:
-    c = D[r['label']]['C'] / 1000; q = p9.get(r['label'])
-    rows.append(f"{r['label']} & {c:.1f} & {f2(r['NPV'])} & {pc(100 * (r['NPV'] / o24['NPV'] - 1))} & {f1(r['LCs'])} & {f1(r['L0'] - r['LCs'])} & {f2(q['NPV']) if q else '---'} & {f1(q['L0'] - q['LCs']) if q else '---'} \\\\")
-q = R['futuro_tyndp_pv09_opt']
-rows.append(f"Optimum of the series & {o24['C']/1000:.1f} / {q['C']/1000:.1f} & {f2(o24['NPV'])} & 0 & {f1(o24['LCs'])} & {f1(o24['L0'] - o24['LCs'])} & {f2(q['NPV'])} & {f1(q['L0'] - q['LCs'])} \\\\")
+    c = D[r['label']]['C'] / 1000; q = p9.get(r['label']); m = sr.get(r['label'])
+    rows.append(f"{r['label']} & {c:.1f} & {ng(r['NPV'])} & {pc(100 * (r['NPV'] / o24['NPV'] - 1))} & {n1(r['L0'] - r['LCs'])} & "
+                f"{ng(m['NPV']) if m else '---'} & {n1(m['L0'] - m['LCs']) if m else '---'} & {ng(q['NPV']) if q else '---'} & {n1(q['L0'] - q['LCs']) if q else '---'} \\\\")
+q = R['futuro_tyndp_pv09_opt']; m = R['futuro_tmy_opt']
+rows.append(f"Optimum of each series & {o24['C']/1000:.1f} / {m['C']/1000:.1f} / {q['C']/1000:.1f} & {ng(o24['NPV'])} & 0 & {n1(o24['L0'] - o24['LCs'])} & {ng(m['NPV'])} & {n1(m['L0'] - m['LCs'])} & {ng(q['NPV'])} & {n1(q['L0'] - q['LCs'])} \\\\")
 w('tab_holdout.tex', '\n'.join(rows) + '\n')

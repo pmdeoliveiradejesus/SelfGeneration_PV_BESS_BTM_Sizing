@@ -99,13 +99,13 @@ R['floors'] = []
 for tag, lab in D[:2]:
     for p in (0.0, 0.1, 0.25):
         o = sims(tag, tyndp=T(tag), p=p)
-        for lam in (0.0, 0.5, 1.0):
+        for lam in ((0.0, 0.5, 1.0) if p == 0 else (0.0,)):   # with p > 0 only risk-neutral expectations (TYNDP is not mixed into the CVaR)
             fl = {'A': rho(o['LCs'], lam), 'B': rho(o['LCOE'] - o['S'], lam), 'C': rho(o['LCOE'], lam)}
             ce = {'A': rho(o['L0'], lam), 'B': rho(o['L0'], lam) - rho(o['G'], lam), 'C': rho(o['L0'], lam) - rho(o['G'] - o['S'], lam)}
             R['floors'].append(dict(design=lab, p=p, lam=lam, **{f'floor{k}': fl[k] for k in 'ABC'}, **{f'ceil{k}': ce[k] for k in 'ABC'}))
 # floors on a fine lambda grid for the figure (central design)
 R['floorgrid'] = []
-for p in (0.0, 0.25):
+for p in (0.0,):
     o = sims('17years_excl1_deg_gurobi', tyndp=T('17years_excl1_deg_gurobi'), p=p)
     for lam in np.linspace(0, 1, 11):
         R['floorgrid'].append(dict(p=p, lam=float(lam), floorA=rho(o['LCs'], lam), floorB=rho(o['LCOE'] - o['S'], lam), floorC=rho(o['LCOE'], lam),
@@ -188,21 +188,25 @@ for tag, lab in D:
         R['design_floors'].append(dict(label=lab, lam=lam, **{f'floor{k}': fl[k] for k in 'ABC'}, **{f'V{k}': ce[k] - fl[k] for k in 'ABC'}))
 # uncertainty of the premium on the full-supply floor: outer block bootstrap of the 17-year record
 yrs, Mc = bt.load_eval('17years_excl1_deg_gurobi'); Yn = len(yrs); s0 = summ('results_summary_17years_excl1_deg_gurobi.csv')
-Io0 = g(s0, 'CAPEX I0') + g(s0, 'Battery replacement net PV'); rng2 = np.random.default_rng(11); Kk = np.arange(n); pr = []
+Io0 = g(s0, 'CAPEX I0') + g(s0, 'Battery replacement net PV'); rng2 = np.random.default_rng(11); Kk = np.arange(n); pr = []; has22 = []
 for b in range(400):
     rec = paths(Yn, 1, 3, rng2)[0][:Yn] if False else ((rng2.integers(0, Yn, size=-(-Yn // 3))[:, None] + np.arange(3)[None, :]) % Yn).ravel()[:Yn]
     idx = rec[paths(Yn, 5000, 3, rng2)]
     pvf = lambda c: (Mc[c][idx, Kk] * bt.disc).sum(1); lev = lambda x: bt.crf * x / bt.Wl
     LCs = lev(Io0 + pvf('OaM')) + lev(pvf('Eb') + pvf('CP') + pvf('EXC')) - lev(pvf('Es'))
-    pr.append(rho(LCs, 1.0) - LCs.mean())
-pr = np.array(pr); R['premCI'] = dict(p05=np.percentile(pr, 5), p50=np.percentile(pr, 50), p95=np.percentile(pr, 95), mean=pr.mean())
+    pr.append(rho(LCs, 1.0) - LCs.mean()); has22.append(int(yrs[0]) + 0 in () or any(int(yrs[j]) == 2022 for j in set(rec.tolist())))
+pr = np.array(pr); has22 = np.array(has22)
+prem0 = R['floors'][[i for i, r in enumerate(R['floors']) if r['design'] == 'Expected NPV' and r['p'] == 0 and r['lam'] == 1][0]]['floorA'] - R['floors'][[i for i, r in enumerate(R['floors']) if r['design'] == 'Expected NPV' and r['p'] == 0 and r['lam'] == 0][0]]['floorA']
+R['premCI'] = dict(p05=np.percentile(pr, 5), p50=np.percentile(pr, 50), p95=np.percentile(pr, 95), mean=pr.mean(),
+                   point=prem0, pct_point=100 * (pr < prem0).mean(), share_no22=1 - has22.mean(),
+                   med_no22=np.median(pr[~has22]) if (~has22).any() else None, med_22=np.median(pr[has22]))
 json.dump(R, open('numeros.json', 'w'), indent=1, default=float)
 # third batch: TYNDP with the PV of 2009, and actual 2024 prices repeated (recent-past hold-out), battery 185
 FS = lambda st, tag: f'results_summary_{st}_excl1_deg_crono_fx-{tag}_ee185_gurobi.csv'
 def fut(d):
     return dict(NPV=g(d, 'NPV') / 1e6, IRR=g(d, 'IRR'), G=g(d, 'Grid payments G'), S=g(d, 'Export revenue S'), LCOE=g(d, 'Asset LCOE (Wl)'),
                 LCs=g(d, 'Supply LCOE LCOE_s (Wl)'), L0=g(d, 'Grid-only LCOE 0 (Wl)'), PV=g(d, 'PV capacity'), C=g(d, 'BESS capacity C'))
-for st in ('futuro_tyndp_pv09', 'futuro_r2024'):
+for st in ('futuro_tyndp_pv09', 'futuro_r2024', 'futuro_tmy'):
     R[st] = []
     for tag, lab in D:
         if os.path.exists(FS(st, tag)): R[st].append(dict(label=lab, **fut(summ(FS(st, tag)))))

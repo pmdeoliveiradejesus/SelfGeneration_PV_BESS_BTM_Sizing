@@ -64,6 +64,7 @@ The runs launched by each batch:
 | `correr_ee5.py` | 2D grid battery cost × spot level, developer CVaR designs (λ = 0.5, 0.99), their TYNDP runs and evaluations |
 | `correr_ee6.py` | Every design under TYNDP-27/47 with the PV of 2009 and under OMIE-24 (2024 prices repeated, recent-past hold-out), with the optimum of each; the 2022 optimum under TYNDP-27/47; AE export-tax runs without generation toll |
 | `correr_ee7.py` | The 17-year design at a battery cost of 125 USD/kWh (as in Applied Energy): evaluation for the bootstrap and stress test under TYNDP-27/47 |
+| `correr_ee8.py` | Every design under SRM-27/47, the regression forecast of the Applied Energy companion (input set `futuro_tmy`), with the optimum; battery 185 USD/kWh |
 
 ## Reproduction
 
@@ -82,7 +83,7 @@ The runs launched by each batch:
      ```
      for y in 2007..2023: python pvbess_multianual.py y<y> --excesos=l1 --deg=lin --sin-horario
      ```
-   - Run `correr_ee.py` to `correr_ee7.py` in that order.
+   - Run `correr_ee.py` to `correr_ee8.py` in that order.
    - Run the robustness checks:
      - `--ncyc=8000 --tag=ncyc8000` for the single-year optima;
      - `--mbess=10` for y2021 and y2022;
@@ -93,7 +94,7 @@ The runs launched by each batch:
 - **File names.** Runs at 185 USD/kWh under TYNDP carry `--tag=ee185`, so that the Applied Energy runs at 125 USD/kWh in the same folder are not overwritten.
 - **CVaR with λ = 1.** The dispatch of the years outside the tail does not enter the objective and the design is not unique. The paper uses λ = 0.99. The NPVs reported in the paper come from `evaluar_diseno.py`, which re-optimizes the dispatch with the design fixed.
 - **Perfect foresight.** Within each year the dispatch knows all hourly prices, so operating values are upper bounds.
-- **Validation.** The mean NPV of the bootstrap of the 17-year design with the cycle limit (4.02 million USD) is within 0.5 % of the NPV of the optimization (4.04 million USD).
+- **Validation.** The mean NPV of the bootstrap of the 17-year design with the cycle limit (4.02 million USD) is within 0.6 % of the NPV of the optimization (4.04 million USD).
 - **TYNDP.** A single deterministic path, used as a stress test; it is not mixed into the CVaR (with α = 0.95 any path with probability above 5 % would be the whole tail).
 
 ## Licence
@@ -103,4 +104,4 @@ Same licence as the repository.
 
 ## Price series
 
-HIST-07/23: OMIE prices and PV output for Madrid, 2007-2023. TYNDP-27/47: ENTSO-E TYNDP 2024 National Trends (2030 and 2040, interpolated) for a project built in 2027 and operated in 2028-2047 (input set `futuro_tyndp`; `futuro_tyndp_pv09` with the PV output of 2009). OMIE-24: actual 2024 prices repeated over 2028-2047 (input set `futuro_r2024`).
+HIST-07/23: OMIE prices and PV output for Madrid, 2007-2023. TYNDP-27/47: ENTSO-E TYNDP 2024 National Trends (2030 and 2040, interpolated) for a project built in 2027 and operated in 2028-2047 (input set `futuro_tyndp`; `futuro_tyndp_pv09` with the PV output of 2009). OMIE-24: actual 2024 prices repeated over 2028-2047 (input set `futuro_r2024`). SRM-27/47: regression forecast of Naval, Tipán-Salazar and Yusta used in the Applied Energy companion (input set `futuro_tmy`).
