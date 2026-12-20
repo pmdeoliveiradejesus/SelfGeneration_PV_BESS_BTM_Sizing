@@ -13,7 +13,7 @@ Y = R['years']; x = [r['year'] for r in Y]
 ax[0].plot(x, [r['L0'] for r in Y], color=GR, lw=1.2, ls='--', label='Grid-only cost $LCOE_0$')
 ax[0].plot(x, [r['LCOE'] for r in Y], 'o', color=O, ms=5, label='Asset LCOE', mec='white', mew=0.8)
 ax[0].plot(x, [r['LCs'] for r in Y], 'o', color=B, ms=5, label='Cost of supply $LCOE_s$', mec='white', mew=0.8)
-ax[0].set_ylabel('USD/MWh of load'); ax[0].set_title('(a) Optimum of each year, 2007–2023', fontsize=9, loc='left')
+ax[0].set_ylabel('USD/MWh of load'); ax[0].set_title('(a) Optimum of each year of HIST-07/23', fontsize=9, loc='left')
 ax[0].set_xticks(range(2007, 2024, 2)); ax[0].tick_params(axis='x', rotation=45); ax[0].legend(fontsize=7.5, loc='upper left')
 S = R['sweep']; yy = np.arange(len(S))[::-1]
 for k, r in enumerate(S):
@@ -40,7 +40,7 @@ for k, c, nm in [('A', B, 'A. Full-supply PPA'), ('B', O, 'B. On-site PPA'), ('C
     ax[0].plot(lam, [r['floor' + k] for r in G], color=c, lw=2, label=f'{nm}, floor')
     ax[0].plot(lam, [r['ceil' + k] for r in G], color=c, lw=1.2, ls='--', label=f'{nm}, ceiling')
 ax[0].set_xlabel('Weight on tail risk, λ (both parties)'); ax[0].set_ylabel('USD/MWh of load')
-ax[0].set_title('(a) Floors and ceilings', fontsize=9, loc='left'); ax[0].legend(fontsize=6.3, loc='upper left', ncol=2)
+ax[0].set_title('(a) Floors and ceilings, HIST-07/23', fontsize=9, loc='left'); ax[0].legend(fontsize=6.3, loc='upper left', ncol=2)
 ax[0].set_ylim(20, 200)
 L = [0, 0.25, 0.5, 0.75, 1.0]; H = {(r['ld'], r['lh']): r for r in R['hetero']}
 M = np.array([[H[(ld, lh)]['VA'] - H[(ld, lh)]['VC'] for lh in L] for ld in L])
@@ -68,7 +68,7 @@ for d in Dd:
     ax.annotate(f"{lab} ({d['C'] / 1000:.1f} MWh)", (d['NPVmean'], d['TY_NPV']), xytext=OFF.get(d['label'], (6, 0)), textcoords='offset points', fontsize=6.6, color=INK,
                 arrowprops=dict(arrowstyle='-', color='#b8bcc4', lw=0.6))
 ax.axhline(0, color=GR, lw=0.8)
-ax.set_xlabel('Mean NPV, historical bootstrap [million USD]'); ax.set_ylabel('NPV under TYNDP [million USD]')
+ax.set_xlabel('Mean NPV, bootstrap of HIST-07/23 [million USD]'); ax.set_ylabel('NPV under TYNDP-27/47 [million USD]')
 ax.set_xlim(2.6, 4.5); ax.set_ylim(-3.3, 0.7)
 fig.tight_layout(); fig.savefig('../figures/fig_frontier.pdf'); plt.close(fig)
 # Fig 5: rolling out-of-sample test

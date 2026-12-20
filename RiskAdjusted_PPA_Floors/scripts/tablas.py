@@ -38,6 +38,12 @@ for r in R['floors']:
     if r['design'] != 'Expected NPV' or r['p'] != 0: continue
     lam = {0: '0', 0.5: '0.5', 1: '1'}[r['lam']]
     rows.append(f"{lam} & " + ' & '.join(f"{f1(r['floor'+k])} & {f1(r['ceil'+k])} & {f1(r['ceil'+k]-r['floor'+k])}" for k in 'ABC') + ' \\\\')
+rows = ['\\multicolumn{10}{l}{\\textit{(a) Cost of capital 7.7\\,\\%}} \\\\'] + rows
+rows.append('\\multicolumn{10}{l}{\\textit{(b) Discount rate 4\\,\\%, close to risk-free}} \\\\')
+for r in R['disc']:
+    if r['i'] != 0.04: continue
+    lam = {0: '0', 0.5: '0.5', 1: '1'}[r['lam']]
+    rows.append(f"{lam} & " + ' & '.join(f"{f1(r['floor'+k])} & {f1(r['floor'+k]+r['V'+k])} & {f1(r['V'+k])}" for k in 'ABC') + ' \\\\')
 w('tab_floors.tex', '\n'.join(rows) + '\n')
 # heterogeneous preferences
 H = {(r['ld'], r['lh']): r for r in R['hetero']}; rows = []
@@ -62,10 +68,29 @@ for o in R['oos']:
 w('tab_oos.tex', '\n'.join(rows) + '\n')
 # TYNDP stress test
 ST = {r['label']: r for r in R['stress']}; rows = []
-rows.append(f"Optimal for TYNDP & {R['tyndp_opt']['C']/1000:.1f} & --- & {f2(R['tyndp_opt']['NPV'])} & {R['tyndp_opt']['IRR']:.1f} & --- & {f1(R['tyndp_opt']['LCs'])} & --- & --- & {f1(R['tyndp_opt']['L0'] - R['tyndp_opt']['LCs'])} \\\\")
+to = R['tyndp_opt']
+rows.append(f"Optimal for TYNDP-27/47 & {to['C']/1000:.1f} & n.e. & {f2(to['NPV'])} & {to['IRR']:.1f} & n.e. & {f1(to['LCs'])} & n.e. & {f1(to['LCOE'] - to['S'])} & {f1(to['L0'] - to['LCs'])} \\\\")
 for k in ['Owner CVaR, $\\beta=0.9$, $\\lambda=0.99$', 'Optimum of 2020', 'Owner CVaR, $\\lambda=0.99$', 'Owner CVaR, $\\lambda=0.5$', 'Designed in 2015', 'Expected NPV',
-          'Developer CVaR, $\\lambda=0.5$', 'Developer CVaR, $\\lambda=0.99$', 'Synthetic year', 'Minimax regret']:
+          'Developer CVaR, $\\lambda=0.5$', 'Developer CVaR, $\\lambda=0.99$', 'Synthetic year', 'Minimax regret', 'Optimum of 2022']:
+    if k not in ST: continue
     d = D[k]; s = ST[k]
     rows.append(f"{k} & {d['C']/1000:.1f} & {f2(d['NPVmean'])} & {f2(d['TY_NPV'])} & {f1(d['TY_IRR'])} & {f1(s['hist_floorA'])} & {f1(s['ty_floorA'])} & {f1(s['hist_floorB'])} & {f1(s['ty_floorB'])} & {f1(s['ty_V'])} \\\\")
 w('tab_tyndp.tex', '\n'.join(rows) + '\n')
 print('tables written to', OUT)
+# risk-adjusted floors and ranges by design (equal preferences, lambda = 0.99)
+rows = []
+for r in R['design_floors']:
+    if r['lam'] < 0.5 or r['label'].startswith('Expected NPV, 7'): continue
+    c = D[r['label']]['C'] / 1000
+    rows.append(f"{r['label']} & {c:.1f} & {f1(r['floorA'])} & {f1(r['floorB'])} & {f1(r['floorC'])} & {f1(r['VA'])} & {f1(r['VB'])} \\\\")
+w('tab_designfloors.tex', '\n'.join(rows) + '\n')
+# recent-past hold-out: actual 2024 prices repeated over 2028-2047 (OMIE-24), and TYNDP-27/47 with the PV of 2009
+pc = lambda x: f'$-${abs(x):.0f}' if x < -0.5 else f'{x:.0f}'
+o24 = R['futuro_r2024_opt']; p9 = {r['label']: r for r in R['futuro_tyndp_pv09']}
+rows = []
+for r in R['futuro_r2024']:
+    c = D[r['label']]['C'] / 1000; q = p9.get(r['label'])
+    rows.append(f"{r['label']} & {c:.1f} & {f2(r['NPV'])} & {pc(100 * (r['NPV'] / o24['NPV'] - 1))} & {f1(r['LCs'])} & {f1(r['L0'] - r['LCs'])} & {f2(q['NPV']) if q else '---'} & {f1(q['L0'] - q['LCs']) if q else '---'} \\\\")
+q = R['futuro_tyndp_pv09_opt']
+rows.append(f"Optimum of the series & {o24['C']/1000:.1f} / {q['C']/1000:.1f} & {f2(o24['NPV'])} & 0 & {f1(o24['LCs'])} & {f1(o24['L0'] - o24['LCs'])} & {f2(q['NPV'])} & {f1(q['L0'] - q['LCs'])} \\\\")
+w('tab_holdout.tex', '\n'.join(rows) + '\n')

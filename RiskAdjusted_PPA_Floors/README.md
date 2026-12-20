@@ -62,6 +62,8 @@ The runs launched by each batch:
 | `correr_ee3.py` | Out-of-sample test: designs with 2007-2015 and 2016-2023, their evaluation, and the 2015 design under TYNDP |
 | `correr_ee4.py` | Rolling out-of-sample designs (2007-2011/13/17/19), CVaR with λ = 0.99 and β = 0.8/0.9, 7 % export tax, more designs under TYNDP, and all evaluations with the cycle limit |
 | `correr_ee5.py` | 2D grid battery cost × spot level, developer CVaR designs (λ = 0.5, 0.99), their TYNDP runs and evaluations |
+| `correr_ee6.py` | Every design under TYNDP-27/47 with the PV of 2009 and under OMIE-24 (2024 prices repeated, recent-past hold-out), with the optimum of each; the 2022 optimum under TYNDP-27/47; AE export-tax runs without generation toll |
+| `correr_ee7.py` | The 17-year design at a battery cost of 125 USD/kWh (as in Applied Energy): evaluation for the bootstrap and stress test under TYNDP-27/47 |
 
 ## Reproduction
 
@@ -80,7 +82,7 @@ The runs launched by each batch:
      ```
      for y in 2007..2023: python pvbess_multianual.py y<y> --excesos=l1 --deg=lin --sin-horario
      ```
-   - Run `correr_ee.py` to `correr_ee5.py` in that order.
+   - Run `correr_ee.py` to `correr_ee7.py` in that order.
    - Run the robustness checks:
      - `--ncyc=8000 --tag=ncyc8000` for the single-year optima;
      - `--mbess=10` for y2021 and y2022;
@@ -97,3 +99,8 @@ The runs launched by each batch:
 ## Licence
 
 Same licence as the repository.
+
+
+## Price series
+
+HIST-07/23: OMIE prices and PV output for Madrid, 2007-2023. TYNDP-27/47: ENTSO-E TYNDP 2024 National Trends (2030 and 2040, interpolated) for a project built in 2027 and operated in 2028-2047 (input set `futuro_tyndp`; `futuro_tyndp_pv09` with the PV output of 2009). OMIE-24: actual 2024 prices repeated over 2028-2047 (input set `futuro_r2024`).

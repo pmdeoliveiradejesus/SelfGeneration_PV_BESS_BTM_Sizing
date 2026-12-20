@@ -47,3 +47,7 @@ Designs sized with the past (17 years or 2024) are nearly identical and lose mon
 
 ## Data licences
 The TYNDP series are extracted from files that ENTSO-E/ENTSOG make available for free download; the OMIE prices are public market data. Please cite the original sources. The reference forecast file is shared with the permission of its authors.
+
+## Change of 20 December 2026
+
+The export-tax sensitivity (runs R7 and R8 of `correr_ronda2.py`) now applies the 7 % tax on the value of electricity production with no generation toll, since Spanish generators pay no access toll. The previous runs used a toll of 0.5 EUR/MWh; the results are the same to the precision reported (reference forecast NPV 1.62 M US$, TYNDP 0.30 M US$). Price series are now labelled SRM-27/47 (regression forecast), SRM-27/47c (evening-corrected), TYNDP-27/47, OMIE-24 (2024 prices repeated) and HIST-07/23 (historical benchmark).

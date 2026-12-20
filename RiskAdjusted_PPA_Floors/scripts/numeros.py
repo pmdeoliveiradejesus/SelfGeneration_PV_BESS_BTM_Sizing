@@ -178,3 +178,44 @@ R['nocrisis'] = dict(NPVmean=ox['NPV'].mean(), NPVsd=ox['NPV'].std(), LCs=ox['LC
                      floorA1=rho(ox['LCs'], 1.0), prem1=rho(ox['LCs'], 1.0) - ox['LCs'].mean(), V=ox['V'].mean(),
                      **{f'V{k}1': v for k, v in ((k, prices(ox, 1.0, 1.0)[1][k] - prices(ox, 1.0, 1.0)[0][k]) for k in 'ABC')})
 json.dump(R, open('numeros.json', 'w'), indent=1, default=float)
+
+# risk-adjusted floors and ranges of every design (equal preferences)
+R['design_floors'] = []
+for tag, lab in D:
+    o = oc if tag == '17years_excl1_deg_gurobi' else sims(tag)
+    for lam in (0.0, 0.99):
+        fl, ce = prices(o, lam, lam)
+        R['design_floors'].append(dict(label=lab, lam=lam, **{f'floor{k}': fl[k] for k in 'ABC'}, **{f'V{k}': ce[k] - fl[k] for k in 'ABC'}))
+# uncertainty of the premium on the full-supply floor: outer block bootstrap of the 17-year record
+yrs, Mc = bt.load_eval('17years_excl1_deg_gurobi'); Yn = len(yrs); s0 = summ('results_summary_17years_excl1_deg_gurobi.csv')
+Io0 = g(s0, 'CAPEX I0') + g(s0, 'Battery replacement net PV'); rng2 = np.random.default_rng(11); Kk = np.arange(n); pr = []
+for b in range(400):
+    rec = paths(Yn, 1, 3, rng2)[0][:Yn] if False else ((rng2.integers(0, Yn, size=-(-Yn // 3))[:, None] + np.arange(3)[None, :]) % Yn).ravel()[:Yn]
+    idx = rec[paths(Yn, 5000, 3, rng2)]
+    pvf = lambda c: (Mc[c][idx, Kk] * bt.disc).sum(1); lev = lambda x: bt.crf * x / bt.Wl
+    LCs = lev(Io0 + pvf('OaM')) + lev(pvf('Eb') + pvf('CP') + pvf('EXC')) - lev(pvf('Es'))
+    pr.append(rho(LCs, 1.0) - LCs.mean())
+pr = np.array(pr); R['premCI'] = dict(p05=np.percentile(pr, 5), p50=np.percentile(pr, 50), p95=np.percentile(pr, 95), mean=pr.mean())
+json.dump(R, open('numeros.json', 'w'), indent=1, default=float)
+# third batch: TYNDP with the PV of 2009, and actual 2024 prices repeated (recent-past hold-out), battery 185
+FS = lambda st, tag: f'results_summary_{st}_excl1_deg_crono_fx-{tag}_ee185_gurobi.csv'
+def fut(d):
+    return dict(NPV=g(d, 'NPV') / 1e6, IRR=g(d, 'IRR'), G=g(d, 'Grid payments G'), S=g(d, 'Export revenue S'), LCOE=g(d, 'Asset LCOE (Wl)'),
+                LCs=g(d, 'Supply LCOE LCOE_s (Wl)'), L0=g(d, 'Grid-only LCOE 0 (Wl)'), PV=g(d, 'PV capacity'), C=g(d, 'BESS capacity C'))
+for st in ('futuro_tyndp_pv09', 'futuro_r2024'):
+    R[st] = []
+    for tag, lab in D:
+        if os.path.exists(FS(st, tag)): R[st].append(dict(label=lab, **fut(summ(FS(st, tag)))))
+    fo = f'results_summary_{st}_excl1_deg_crono_ee185_gurobi.csv'
+    if os.path.exists(fo): R[st + '_opt'] = fut(summ(fo))
+d = summ('results_summary_futuro_tyndp_excl1_deg_crono_ee185_gurobi.csv'); R['tyndp_opt'].update(fut(d))
+json.dump(R, open('numeros.json', 'w'), indent=1, default=float)
+# battery at 125 USD/kWh (the cost of Applied Energy for a 2027 build): 17-year design, bootstrap and TYNDP-27/47
+o125 = sims('17years_excl1_deg_cbess125_gurobi'); s125 = summ('results_summary_17years_excl1_deg_cbess125_gurobi.csv')
+t125 = summ('results_summary_futuro_tyndp_excl1_deg_crono_fx-17years_excl1_deg_cbess125_gurobi_ee125_gurobi.csv')
+R['c125'] = dict(C=g(s125, 'BESS capacity C'), PV=g(s125, 'PV capacity'), NPVopt=g(s125, 'NPV') / 1e6,
+                 NPVmean=o125['NPV'].mean(), NPVsd=o125['NPV'].std(), LCOE=o125['LCOE'].mean() if 'LCOE' in o125 else None,
+                 LCs=o125['LCs'].mean(), L0=o125['L0'].mean(),
+                 floors=[dict(lam=l, **{f'floor{k}': prices(o125, l, l)[0][k] for k in 'ABC'}, **{f'V{k}': prices(o125, l, l)[1][k] - prices(o125, l, l)[0][k] for k in 'ABC'}) for l in (0, 0.5, 1)],
+                 ty=fut(t125))
+json.dump(R, open('numeros.json', 'w'), indent=1, default=float)

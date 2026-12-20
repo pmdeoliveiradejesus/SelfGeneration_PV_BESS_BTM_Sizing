@@ -1,7 +1,7 @@
 """Runs requested in the second review round (all with degradation, battery 125 US$/kWh):
   TYNDP checks: scarcity prices capped at 193 EUR/MWh (2024 maximum), PV of the 2009 weather year (TYNDP climate
-  year), steps instead of interpolation; missing cells of the regret matrix; export tax 7 % + generation toll
-  0.5 EUR/MWh; evening-corrected reference forecast in the ablation and in the regret matrix.
+  year), steps instead of interpolation; missing cells of the regret matrix; export tax 7 % with no
+  generation toll (Spanish generators pay no access toll; until 20-Dec-2026 these runs used 0.5 EUR/MWh); evening-corrected reference forecast in the ablation and in the regret matrix.
 Usage: python correr_ronda2.py > ronda2_log.txt 2>&1   (15 cases, about 1.5-2 h; finished cases in ronda2_hechos.json)
 Header of correr_revision.py, for reference:
 Robustness runs requested in the first review round (all with degradation, battery 125 US$/kWh unless stated).
@@ -60,15 +60,15 @@ T = 'results_summary_futuro_tyndp_excl1_deg_crono_gurobi.csv'
 P = 'results_summary_futuro_tmy_pico_excl1_deg_crono_gurobi.csv'
 for f in (FD, HD, R24, T, P):
     assert os.path.exists(f), f'{f} missing: run correr_futuro.py, correr_revision.py and correr_tyndp.py first'
-TX = ['--tasa-export=0.07', '--peaje-gen=0.5']
+TX = ['--tasa-export=0.07', '--peaje-gen=0']
 run('R1 TYNDP, scarcity capped at 193', F('futuro_tyndp_tope'))
 run('R2 TYNDP, PV of 2009', F('futuro_tyndp_pv09'))
 run('R3 TYNDP, steps 2030/2040', F('futuro_tyndp_esc'))
 run('R4 2024 design in historical', H + [f'--fijar-equipos={R24}', '--tag=cbess125'])
 run('R5 TYNDP design in historical', H + [f'--fijar-equipos={T}', '--tag=cbess125'])
 run('R6 TYNDP design in 2024', F('futuro_r2024') + [f'--fijar-equipos={T}'])
-run('R7 reference, export tax and toll', F() + TX)
-run('R8 TYNDP, export tax and toll', F('futuro_tyndp') + TX)
+run('R7 reference, export tax', F() + TX)
+run('R8 TYNDP, export tax', F('futuro_tyndp') + TX)
 run('R9 evening-corrected, no battery', F('futuro_tmy_pico') + ['--sin-bess'])
 run('R10 historical design in evening-corrected', F('futuro_tmy_pico') + [f'--fijar-equipos={HD}'])
 run('R11 reference design in evening-corrected', F('futuro_tmy_pico') + [f'--fijar-equipos={FD}'])
