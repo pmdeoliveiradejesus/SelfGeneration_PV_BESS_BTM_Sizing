@@ -30,11 +30,11 @@ paths = {
 #     Generic Industries:
 #     'Plu'    :  'Plu2.inc',  # Industry load profile (Spanish) 2
 #     'Plu'     : 'Plu.inc',    # Industry load profile  (Korean) 1
-    'Plu'     : 'PluDataCenter.inc',    # DataCenter load factor = 1
+      'Plu'     : 'PluDataCenter.inc',    # DataCenter load factor = 1
 #    Nevada Electricity Market      
     'lambda'  : 'lambdaLasVegas.inc', # 8760h 2024 Spot prices US/MWh
     'psi'     : 'psiLasVegas.inc', # Tariff of Use of the network US/MWh
-    'Ppvu'    : 'PpvuLasVegasERAS20052023.inc',  # Las Vegas ERAS 2005-2023 (17.74, uncludes 3.76 % inverter eff)%)
+    'Ppvu'    : 'PpvuLasVegasERAS20052023.inc',  # Perfil Solar Las Vegas ERAS 2005-2023
     "periodo" : "periodo.inc",  # calendar to assingn type of contracted power 1..6 per each hour
 # ----------------------
 }
@@ -43,7 +43,7 @@ T = range(1, 8761)
 data = {t: {'lambda': series['lambda'].get(t, 0.0), 'Plu': series['Plu'].get(t, 0.0),
             'psi': series['psi'].get(t, 0.0), 'Ppvu': series['Ppvu'].get(t, 0.0)} for t in T}
 periodo = {t: int(series["periodo"].get(t, 6)) for t in T}
-er = 0 # all prices are zero (Ember case)
+er = 0*1.1 # (exchange rate 1 Eur = 1.1 USD, average 2024)
 # ── Capacity charges in Spain (USD/kW-year)
 #kappa = [0, 28.79187*er, 15.07764*er, 6.55917*er, 5.17209*er, 1.93281*er, 0.91609*er] 
 # ── Capacity charges in Las Vegas (USD/kW-year)
@@ -54,19 +54,20 @@ Plinst  = 1000                         # kW peak/installed Load DataCenter
 #Plinst  = 630.620646500000         # kW peak/installed load Industry 2
 Rmax   = 1000                       # W/m2
 Area   = 2.4                        # Area module 500W
-eta    = 0.2094                     # PV module efficiency (new mudules)
+eta    = 0.2094                     # PV module efficiency
 eff_c  = 0.9624                     # BESS charge inverter efficiency
 eff_d  = 0.9624                     # BESS discharge inverter efficiency
+eff_pv = 0.9624                     # PV inverter efficiency
 DoD    = 0.90                       # Depth of Discharge
 PmaxF   = Plinst                    # límit frontier export/import
 
-BoP = 100000  # Balance of Plant, USD 
+BoP = 0  # Balance of Plant, USD 
 Sc=1.2 # Soft costs, %
 OaMpv = 12.5  #USD/kWp
 OaMbess = 5.9    #USD/kWp
-CAPEX_pv = 388 #USD/kWp
+CAPEX_pv = 436 #USD/kWp
 CAPEX_BESS = 185 #USD/kWh
-CAPEX_inverter = 48 #USD/kWp
+CAPEX_BESS_inverter = 48 #USD/kWp
 i=7.7/100 #annual discount rate (Lazard)
 n=20 #project life span
 e=2.5/100 # escalation rate
@@ -90,7 +91,7 @@ wcurtail = m.addVar(name='wcurtail', lb=-GRB.INFINITY); Wb = m.addVar(name='Wb',
 Ws = m.addVar(name='Ws', lb=-GRB.INFINITY); Wl = m.addVar(name='Wl', lb=-GRB.INFINITY)
 Wd = m.addVar(name='Wd', lb=-GRB.INFINITY); Wc = m.addVar(name='Wc', lb=-GRB.INFINITY)
 CashFlow_var = m.addVar(name='CashFlow', lb=-GRB.INFINITY); Investment0 = m.addVar(name='Investment', lb=0)
-PinverterBESS = m.addVar(name='PinverterBESS', lb=0); PinverterPV = m.addVar(name='PinverterPV', lb=0);Ppvinst = m.addVar(name='Ppvinst', lb=0)
+PinverterBESS = m.addVar(name='PinverterBESS', lb=0); Ppvinst = m.addVar(name='Ppvinst', lb=0)
 SOC0 = m.addVar(name='SOC0', lb=0); nx = m.addVar(name='nx', lb=0); C = m.addVar(name='C', lb=0)
 Pbmax = {p: m.addVar(lb=0, name=f'PbmaxP{p}') for p in range(1, 7)}
 SOC = m.addVars(T, lb=0, name='SOC'); Ppv = m.addVars(T, lb=0, name='Ppv')
@@ -103,7 +104,7 @@ m.addConstr(Pbmax[6] == PmaxF)
 for p in range(1, 6): m.addConstr(Pbmax[p+1] >= Pbmax[p])
 for t in T:
     m.addConstr(Pd[t] + Pb[t] + Ppv[t] == Pc[t] + Ps[t] + Plinst * data[t]['Plu'])
-    m.addConstr(Ppvmx[t] == Ppvinst * data[t]['Ppvu']) 
+    m.addConstr(Ppvmx[t] == Ppvinst * eff_pv * data[t]['Ppvu']) 
     if t == 1:
         m.addConstr(SOC[t] == SOC0 + Pc[t]*eff_c - Pd[t]/eff_d)
     else:
@@ -128,33 +129,32 @@ m.addConstr(OPEX == CapacityP + Eb + OaMpv*Ppvinst + OaMbess*C)
 m.addConstr(Savings == OPEX0 - OPEX)
 m.addConstr(Benefit == Es - OPEX)
 m.addConstr(CashFlow_var == Es + OPEX0 - OPEX)
-m.addConstr(Investment0 == BoP + Sc * (CAPEX_pv*Ppvinst + CAPEX_BESS*C + CAPEX_inverter*(PinverterBESS+PinverterPV)))
+m.addConstr(Investment0 == BoP + Sc * (CAPEX_pv*Ppvinst + CAPEX_BESS*C + CAPEX_BESS_inverter*PinverterBESS))
 m.addConstr(npv_var == CashFlow_var/(crfe) - Investment0)
 # ENERGY DISPATCH
 m.addConstr(wpv == quicksum(Ppv[t] for t in T))
-m.addConstr(wpvmx == quicksum(Ppvmx[t] for t in T))
+m.addConstr(wpvmx == (1/eff_pv)*quicksum(Ppvmx[t] for t in T))
 m.addConstr(Wb == quicksum(Pb[t] for t in T))
 m.addConstr(Ws == quicksum(Ps[t] for t in T))
 m.addConstr(Wc == quicksum(Pc[t] for t in T))
 m.addConstr(Wd == quicksum(Pd[t] for t in T))
 m.addConstr(Wl == sum(Plinst * data[t]['Plu'] for t in T))
-m.addConstr(wcurtail == wpvmx - wpv)
+m.addConstr(wcurtail == wpvmx/eff_pv - wpv)
 m.addConstr(PinverterBESS <= C*2.0)
 m.addConstr(PinverterBESS >= C*0.1)
 m.addConstr(nx == 1000*Ppvinst/(Rmax*eta*Area))
 m.setObjective(npv_var, GRB.MAXIMIZE)
-m.addConstr(Wb <= 0.00*Wl) 
+m.addConstr(Wb <= 0.03*Wl) 
 m.addConstr(Ws <= 0.00*Wl)
-#m.addConstr(C == 17000, name='r10')
-#m.addConstr(PinverterBESS == 2, name='r11')
-#m.addConstr(Ppvinst    == 6000, name='r12')
+# m.addConstr(C == 17000, name='r10')
+# m.addConstr(PinverterBESS == 2, name='r11')
+# m.addConstr(Ppvinst    == 6000, name='r12')
 m.addConstr(Pbmax[1]   == PmaxF, name='r13')
 m.addConstr(Pbmax[2]   == PmaxF, name='r14')
 m.addConstr(Pbmax[3]   == PmaxF, name='r15')
 m.addConstr(Pbmax[4]   == PmaxF, name='r16')
 m.addConstr(Pbmax[5]   == PmaxF, name='r17')
 m.addConstr(Pbmax[6]   == PmaxF, name='r18') 
-m.addConstr(PinverterPV == Plinst+PmaxF+PinverterBESS)  
 # for t in T:
 #     m.addConstr(Pc[t] <= Ppv[t], name='r19')
 #     m.addConstr(Pc[t] >= 0.1*Ppv[t], name='r19')
@@ -162,11 +162,9 @@ m.addConstr(PinverterPV == Plinst+PmaxF+PinverterBESS)
  
 m.optimize()
 Crate = PinverterBESS.X/C.X #resulting BESS Crate
-BESSinverterCost = CAPEX_inverter*PinverterBESS.X
-PVinverterCost = CAPEX_inverter*PinverterPV.X
+BESSinverterCost = CAPEX_BESS_inverter*PinverterBESS.X
 BESSbatteryCost = CAPEX_BESS*C.X
-PVsystemCost =CAPEX_pv*Ppvinst.X+CAPEX_inverter*PinverterPV.X
-ILR= Ppvinst.X/PinverterPV.X  #MWdc/MWac, DC-to-AC Ratio or Inverter Loading Ratio (ILR)
+PVsystemCost =CAPEX_pv*Ppvinst.X
 if m.Status == GRB.OPTIMAL:
     Io = Investment0.X
     CF = CashFlow_var.X
@@ -185,10 +183,7 @@ if m.Status == GRB.OPTIMAL:
     print(f"Results:")
     print(f"BESS capacity (WbessInst): {C.X:,.2f} kWh")
     print(f"BESS inverter capacity (PbessInst): {PinverterBESS.X:,.2f} kW")
-    print(f"BESS C-rate:  {Crate:,.2f} 1/h,  {1/Crate:,.2f}  hours")
-    print(f"PV System capacity (PpvInst): {Ppvinst.X:,.2f} kWdc")
-    print(f"PV System inverter (Ppv_inverter): {PinverterPV.X:,.2f} kWpv")
-    print(f"PV inverter load ratio (ILR, MWdc/MWp): {ILR:,.2f} ")
+    print(f"PV System capacity (PpvInst): {Ppvinst.X:,.2f} kW")
     print(f"Npan: {nx.X:,.2f} modules of 500W")    
     print(f"------Energy Dispatch--------------------")
     print(f"Energy load consumption (Wl): {Wl.X:,.2f} kWh/year")
@@ -200,6 +195,7 @@ if m.Status == GRB.OPTIMAL:
     print(f"PV energy injected (wpv): {wpv.X:,.2f} kWh/year")
     print(f"PV energy curtailed (Wcurtail): {wcurtail.X:,.2f} kWh/year")
     print(f"Initial SOC:  {SOC0.X:,.2f} MWh")
+    print(f"BESS C-rate:  {Crate:,.2f} 1/s")
     print(f"------Financial results--------------------")   
     print(f"Operational Expenditure with the project (OPEX): {OPEX.X:,.2f} USD/year")
     print(f"Energy expenses with the project (Eb): {Eb.X:,.2f} USD/year")
